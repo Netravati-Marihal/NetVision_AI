@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Network Data Transmission Simulator | NetVision AI</title>
+    <style>
+        :root { color-scheme:dark; --bg:#0b1220; --panel:#111b2c; --line:rgba(148,170,205,.16); --text:#edf4ff; --muted:#91a2bd; --cyan:#5ce1e6; --blue:#719bff; --violet:#bd91ff; --green:#63ddb0; --orange:#ffbe72; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0%,rgba(48,91,151,.18),transparent 34rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .shell { max-width:1220px; margin:auto; padding:0 27px 36px; }
+        header { height:68px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:750; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#07131d; background:linear-gradient(140deg,var(--cyan),#76a6ff); font-weight:900; }
+        .brand em { color:var(--cyan); font-style:normal; }
+        .back { color:#a9bad1; font-size:12px; }
+        .back:hover { color:var(--cyan); }
+        .intro { padding:27px 0 17px; }
+        .eyebrow { margin:0 0 8px; color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(25px,3vw,34px); letter-spacing:-.9px; }
+        .intro p { max-width:800px; margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+        .notice { display:flex; align-items:flex-start; gap:9px; margin:0 0 15px; padding:10px 12px; border:1px solid rgba(255,190,114,.2); border-radius:9px; color:#cfb994; background:rgba(255,190,114,.055); font-size:10px; line-height:1.55; }
+        .notice strong { color:#f2d3a7; }
+        .controls { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+        .button { min-height:35px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; color:#c3d2e5; background:#142136; font:inherit; font-size:10px; font-weight:700; cursor:pointer; transition:border-color .15s ease,color .15s ease,transform .15s ease; }
+        .button:hover:not(:disabled) { transform:translateY(-1px); border-color:rgba(92,225,230,.45); color:var(--cyan); }
+        .button:disabled { opacity:.42; cursor:not-allowed; }
+        .button.primary { border-color:transparent; color:#071923; background:var(--cyan); }
+        .button.primary:hover:not(:disabled) { color:#071923; background:#8bf0ef; }
+        .step-count { margin-left:auto; color:#91a2bd; font-size:10px; }
+        .sim-grid { display:grid; grid-template-columns:minmax(230px,.82fr) minmax(330px,1.35fr) minmax(260px,1fr); gap:13px; align-items:stretch; }
+        .panel { min-width:0; border:1px solid var(--line); border-radius:13px; background:rgba(17,27,44,.84); }
+        .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 15px 11px; }
+        .panel-heading h2 { margin:0; font-size:12px; }
+        .panel-heading span { color:#768ba8; font-size:9px; }
+        .layers { display:grid; gap:5px; padding:0 10px 12px; }
+        .layer-row { --accent:var(--cyan); display:grid; grid-template-columns:25px minmax(0,1fr) 15px; align-items:center; gap:7px; min-height:39px; padding:5px 8px; border:1px solid transparent; border-radius:8px; color:#9fb0c7; background:rgba(21,34,54,.58); transition:background .18s,border .18s,transform .18s; }
+        .layer-row.active { border-color:color-mix(in srgb,var(--accent) 45%,transparent); color:#eaf4ff; background:color-mix(in srgb,var(--accent) 11%,#142136); transform:translateX(2px); }
+        .layer-row.done .layer-index { color:var(--green); }
+        .layer-index { color:#7f94b3; font-size:9px; font-weight:800; text-align:center; }
+        .layer-label { min-width:0; font-size:10px; font-weight:650; }
+        .layer-map { color:#7489a5; font-size:8px; text-align:right; }
+        .layer-row[data-layer="7"] { --accent:#5ce1e6; }.layer-row[data-layer="6"] { --accent:#72c9ef; }.layer-row[data-layer="5"] { --accent:#719bff; }.layer-row[data-layer="4"] { --accent:#9c91ff; }.layer-row[data-layer="3"] { --accent:#bd91ff; }.layer-row[data-layer="2"] { --accent:#ffbe72; }.layer-row[data-layer="1"] { --accent:#63ddb0; }
+        .network-panel { display:flex; flex-direction:column; }
+        .stage-badge { margin:0 14px 5px; padding:7px 9px; border:1px solid rgba(92,225,230,.18); border-radius:8px; color:#9ae1e4; background:rgba(92,225,230,.055); font-size:9px; font-weight:750; letter-spacing:.35px; }
+        .network-path { position:relative; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; min-height:104px; margin:5px 12px 7px; }
+        .path-line { position:absolute; top:50%; left:16%; right:16%; height:2px; background:linear-gradient(90deg,rgba(92,225,230,.4),rgba(113,155,255,.4)); }
+        .path-line::after { position:absolute; right:-1px; top:-3px; content:""; border-width:4px 0 4px 6px; border-style:solid; border-color:transparent transparent transparent rgba(113,155,255,.7); }
+        .path-node { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:7px; color:#9aacc4; font-size:9px; text-align:center; }
+        .device { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgba(113,155,255,.35); border-radius:12px; color:#b7caff; background:#172740; box-shadow:0 6px 18px rgba(0,0,0,.16); font-size:17px; }
+        .path-node.sender .device { border-color:rgba(92,225,230,.4); color:var(--cyan); background:#14303e; }
+        .path-node.receiver .device { border-color:rgba(99,221,176,.35); color:var(--green); background:#173332; }
+        .packet-dot { position:absolute; z-index:3; top:calc(50% - 7px); left:16%; width:14px; height:14px; border:2px solid #bafbf5; border-radius:50%; background:var(--cyan); box-shadow:0 0 17px rgba(92,225,230,.8); opacity:.25; transform:translateX(0); }
+        .network-panel.running .packet-dot { opacity:1; animation:travel 1.6s ease-in-out infinite alternate; }
+        .network-panel.receive .packet-dot { animation-direction:alternate-reverse; background:var(--green); border-color:#d2ffe4; box-shadow:0 0 17px rgba(99,221,176,.8); }
+        @keyframes travel { from { transform:translateX(0); } to { transform:translateX(calc(var(--travel-distance, 250px))); } }
+        .phase-copy { min-height:69px; margin:0 13px 10px; padding:10px 11px; border:1px solid var(--line); border-radius:9px; background:rgba(10,18,31,.56); }
+        .phase-copy strong { display:block; margin-bottom:5px; font-size:10px; }
+        .phase-copy p { margin:0; color:#9eafc5; font-size:9px; line-height:1.55; }
+        .payload-title { display:flex; justify-content:space-between; gap:7px; padding:0 14px 7px; color:#91a2bd; font-size:9px; }
+        .payload-title span:last-child { color:#6e85a2; }
+        .packet-view { display:flex; flex-wrap:wrap; align-content:flex-start; gap:5px; min-height:57px; margin:0 13px 13px; padding:9px; border:1px dashed rgba(113,155,255,.23); border-radius:9px; background:rgba(8,15,27,.62); }
+        .packet-part { padding:6px 7px; border:1px solid rgba(113,155,255,.24); border-radius:6px; color:#bdceff; background:rgba(113,155,255,.1); font-size:8px; animation:appear .25s ease both; }
+        .packet-part.payload { border-color:rgba(92,225,230,.25); color:#aaf1ed; background:rgba(92,225,230,.08); }
+        .packet-part.link { border-color:rgba(255,190,114,.23); color:#ffd6a3; background:rgba(255,190,114,.08); }
+        @keyframes appear { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+        .detail-panel { padding-bottom:13px; }
+        .detail-kicker { display:inline-block; margin:0 14px; padding:5px 8px; border:1px solid rgba(92,225,230,.2); border-radius:15px; color:#9be9e8; background:rgba(92,225,230,.07); font-size:8px; font-weight:800; letter-spacing:.5px; }
+        .detail-panel h2 { margin:12px 14px 5px; font-size:19px; }
+        .tcp-map { margin:0 14px 12px; color:#9fb2cc; font-size:9px; }
+        .tcp-map strong { color:#bba7ff; }
+        .detail-block { margin:0 14px; padding:10px 0; border-top:1px solid var(--line); }
+        .detail-block h3 { margin:0 0 5px; color:#8da2be; font-size:8px; letter-spacing:.9px; text-transform:uppercase; }
+        .detail-block p { margin:0; color:#c6d3e4; font-size:9px; line-height:1.55; }
+        .pdu { display:inline-flex; margin:1px 14px 10px; padding:5px 8px; border-radius:6px; color:#bfe9e2; background:rgba(99,221,176,.09); font-size:8px; }
+        .disclaimer { margin-top:13px; color:#6f829d; font-size:9px; line-height:1.6; text-align:center; }
+        button:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+        @media(max-width:960px) { .sim-grid { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); } .detail-panel { grid-column:1 / -1; } .detail-panel .detail-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .detail-panel .panel-heading { grid-column:1/-1; } .detail-panel .detail-kicker,.detail-panel h2,.detail-panel .tcp-map,.detail-panel .pdu { grid-column:1/-1; } }
+        @media(max-width:650px) { .shell { padding:0 14px 27px; } header { height:59px; } .sim-grid { grid-template-columns:1fr; } .detail-panel { grid-column:auto; } .detail-panel .detail-columns { display:block; } .detail-panel .detail-kicker,.detail-panel h2,.detail-panel .tcp-map,.detail-panel .pdu { grid-column:auto; } .network-path { min-height:93px; } .controls { flex-wrap:wrap; } .step-count { width:100%; margin:1px 0 0; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header><a class="brand" href="/"><span class="brand-mark">N</span><span>NetVision <em>AI</em></span></a><a class="back" href="/">← &nbsp;Back to dashboard</a></header>
+        <main>
+            <section class="intro"><p class="eyebrow">Interactive learning tool</p><h1>Network Data Transmission Simulator</h1><p>Follow a sample web request through the OSI layers, then watch the receiver unwrap it. Use the controls to explore each step at your own pace.</p></section>
+            <div class="notice"><span aria-hidden="true">ⓘ</span><span><strong>Educational simulation only.</strong> This visual walkthrough does not send real packets or connect to a network. It simplifies protocol behavior to help explain encapsulation.</span></div>
+            <div class="controls" aria-label="Simulation controls">
+                <button class="button primary" id="start" type="button">▶ &nbsp;Start Simulation</button>
+                <button class="button" id="previous" type="button" disabled>← &nbsp;Previous Step</button>
+                <button class="button" id="next" type="button" disabled>Next Step &nbsp;→</button>
+                <button class="button" id="reset" type="button" disabled>↺ &nbsp;Reset</button>
+                <span class="step-count" id="step-count" aria-live="polite">Ready to start · 15 steps</span>
+            </div>
+
+            <section class="sim-grid" aria-label="Network data transmission simulation">
+                <div class="panel">
+                    <div class="panel-heading"><h2>OSI layer path</h2><span>Sender ↓ · Receiver ↑</span></div>
+                    <div class="layers" id="layer-list" aria-label="Seven OSI layers">
+                        <div class="layer-row" data-layer="7"><span class="layer-index">L7</span><span class="layer-label">Application</span><span class="layer-map">TCP/IP App</span></div>
+                        <div class="layer-row" data-layer="6"><span class="layer-index">L6</span><span class="layer-label">Presentation</span><span class="layer-map">TCP/IP App</span></div>
+                        <div class="layer-row" data-layer="5"><span class="layer-index">L5</span><span class="layer-label">Session</span><span class="layer-map">TCP/IP App</span></div>
+                        <div class="layer-row" data-layer="4"><span class="layer-index">L4</span><span class="layer-label">Transport</span><span class="layer-map">TCP/IP Transport</span></div>
+                        <div class="layer-row" data-layer="3"><span class="layer-index">L3</span><span class="layer-label">Network</span><span class="layer-map">TCP/IP Internet</span></div>
+                        <div class="layer-row" data-layer="2"><span class="layer-index">L2</span><span class="layer-label">Data Link</span><span class="layer-map">TCP/IP Access</span></div>
+                        <div class="layer-row" data-layer="1"><span class="layer-index">L1</span><span class="layer-label">Physical</span><span class="layer-map">TCP/IP Access</span></div>
+                    </div>
+                </div>
+
+                <div class="panel network-panel" id="network-panel">
+                    <div class="panel-heading"><h2>Data journey</h2><span id="direction-label">Waiting to begin</span></div>
+                    <div class="stage-badge" id="stage-badge">Ready · Press Start Simulation</div>
+                    <div class="network-path" id="network-path" aria-label="Sender to network to receiver">
+                        <div class="path-line"></div>
+                        <div class="path-node sender"><span class="device" aria-hidden="true">▣</span><span>Sender<br>10.0.0.8</span></div>
+                        <div class="path-node"><span class="device" aria-hidden="true">⌁</span><span>Network<br>routers</span></div>
+                        <div class="path-node receiver"><span class="device" aria-hidden="true">▣</span><span>Receiver<br>203.0.113.20</span></div>
+                        <span class="packet-dot" aria-hidden="true"></span>
+                    </div>
+                    <div class="phase-copy"><strong id="phase-title">A sample request is ready</strong><p id="phase-description">The sender will create an HTTP request. Step through the layers to see headers added, carried, and removed.</p></div>
+                    <div class="payload-title"><span>What the data looks like now</span><span id="pdu-label">No packet sent</span></div>
+                    <div class="packet-view" id="packet-view" aria-live="polite"><span class="packet-part payload">HTTP data · GET /learn</span></div>
+                </div>
+
+                <article class="panel detail-panel" aria-live="polite" aria-atomic="true">
+                    <div class="panel-heading"><h2>Current layer</h2><span id="detail-step">Waiting</span></div>
+                    <span class="detail-kicker" id="detail-kicker">OSI MODEL · READY</span>
+                    <h2 id="detail-title">Start the simulation</h2>
+                    <p class="tcp-map" id="tcp-map">TCP/IP mapping: <strong>—</strong></p>
+                    <span class="pdu" id="pdu-chip">PDU: —</span>
+                    <div class="detail-columns">
+                        <div class="detail-block"><h3>Layer function</h3><p id="layer-function">Each OSI layer describes a different part of network communication.</p></div>
+                        <div class="detail-block"><h3>What happens to the data</h3><p id="layer-action">Start the simulation to follow the request one layer at a time.</p></div>
+                        <div class="detail-block"><h3>Simple example</h3><p id="layer-example">The sample message is “GET /learn” from a browser to a web server.</p></div>
+                    </div>
+                </article>
+            </section>
+            <p class="disclaimer">Educational model: real protocols can span conceptual OSI layers. Link-layer frames are rebuilt at each routed hop; this diagram shows one simplified end-to-end journey.</p>
+        </main>
+    </div>
+
+    <script>
+        const layerInfo = {
+            7: {name:"Application", tcp:"Application", pdu:"Application data", fn:"Provides network-facing services and message formats used by applications. In this example, HTTP describes a web request.", send:"The browser creates an HTTP request: GET /learn. It is application data for the lower layers to carry.", receive:"The web server's HTTP software receives the reconstructed request and can process the requested resource.", example:"A browser requests the /learn page from a web server.", encap:false},
+            6: {name:"Presentation", tcp:"Application", pdu:"Application data", fn:"Represents or transforms data so communicating software can interpret it, including character encoding, serialization, compression, or encryption functions.", send:"For this simplified example, the request text is represented as UTF-8. No separate presentation header is added; such transformations are conceptual functions.", receive:"The receiver interprets the byte representation as text. If encoding or encryption were used, corresponding decoding or decryption would happen here conceptually.", example:"The characters in GET /learn are represented as UTF-8 bytes.", encap:false},
+            5: {name:"Session", tcp:"Application", pdu:"Application data", fn:"Describes coordination of a dialog between communicating applications, such as managing a conversation or its checkpoints.", send:"A logical request/response conversation is in progress. In many modern Internet stacks, these session functions are handled within application protocols or libraries rather than a separate session protocol.", receive:"The server associates the incoming request with the active application conversation; no universal session header is added at this layer.", example:"A client and server exchange requests and responses as part of an application conversation.", encap:false},
+            4: {name:"Transport", tcp:"Transport", pdu:"TCP segment", fn:"Provides process-to-process delivery. TCP uses ports and can provide ordered, reliable byte-stream delivery with retransmission and flow/congestion control.", send:"TCP adds source and destination ports and sequence/control information. The resulting TCP segment carries the HTTP bytes.", receive:"TCP checks sequence and connection information, reorders/reassembles bytes as needed, and delivers the data to the destination port.", example:"The browser's connection uses a client-side port and server port 80 for this plain HTTP example.", encap:true},
+            3: {name:"Network", tcp:"Internet", pdu:"IP packet", fn:"Uses logical IP addresses and routing to forward packets between networks. IP provides best-effort delivery and does not itself guarantee arrival or ordering.", send:"An IP header adds source 10.0.0.8 and destination 203.0.113.20 addresses. Routers use the destination address to forward the packet.", receive:"The destination host recognizes its IP address and passes the payload upward. Routers may decrement TTL/Hop Limit while forwarding.", example:"The packet crosses routers between the sender's network and the server's network.", encap:true},
+            2: {name:"Data Link", tcp:"Network Access", pdu:"Ethernet frame", fn:"Carries an IP packet over a local link using frames, link-layer addressing where applicable, and error detection for that link.", send:"For one Ethernet hop, a frame header carries source and next-hop destination MAC addresses. A frame check sequence helps detect corruption.", receive:"The receiving network interface checks the frame and removes its link-layer wrapper, passing the IP packet upward. A router builds a new link frame for the next link.", example:"The sender's Ethernet frame is addressed to its local router, not directly to the remote web server's MAC address.", encap:true},
+            1: {name:"Physical", tcp:"Network Access", pdu:"Bits / signals", fn:"Transmits bits as electrical, optical, or radio signals over a physical medium, with defined signaling, timing, and media characteristics.", send:"The frame becomes a stream of bits encoded as signals on the local medium. At each network hop the physical medium may change.", receive:"The network interface detects signals and recovers bits, then reconstructs the link frame for Layer 2 processing.", example:"Electrical signaling on copper Ethernet, light pulses on fiber, or radio waves for Wi-Fi.", encap:false}
+        };
+        const phases = [];
+        [7,6,5,4,3,2,1].forEach(layer => phases.push({side:"sender",layer}));
+        phases.push({side:"transit",layer:null});
+        [1,2,3,4,5,6,7].forEach(layer => phases.push({side:"receiver",layer}));
+        let current = -1;
+        let simulatorCompletionSaved = false;
+        const layerRows = [...document.querySelectorAll(".layer-row")];
+        const networkPanel = document.getElementById("network-panel");
+        function payloadParts(phase) {
+            if (phase.side === "transit") return [["Ethernet header · hop link", "link"], ["IP header · src → dst", ""], ["TCP header · ports + seq", ""], ["HTTP data · GET /learn", "payload"], ["FCS", "link"]];
+            if (phase.side === "sender") {
+                if (phase.layer <= 1) return [["Ethernet header", "link"], ["IP header", ""], ["TCP header", ""], ["HTTP data", "payload"], ["FCS", "link"], ["Bits / signals", ""]];
+                if (phase.layer <= 2) return [["Ethernet header", "link"], ["IP header", ""], ["TCP header", ""], ["HTTP data", "payload"], ["FCS", "link"]];
+                if (phase.layer <= 3) return [["IP header", ""], ["TCP header", ""], ["HTTP data", "payload"]];
+                if (phase.layer <= 4) return [["TCP header", ""], ["HTTP data", "payload"]];
+                return [["HTTP data · GET /learn", "payload"]];
+            }
+            if (phase.layer === 1) return [["Bits recovered", ""], ["Ethernet frame", "link"], ["IP packet", ""], ["TCP segment", ""], ["HTTP data", "payload"]];
+            if (phase.layer === 2) return [["IP packet", ""], ["TCP segment", ""], ["HTTP data", "payload"]];
+            if (phase.layer === 3) return [["TCP segment", ""], ["HTTP data", "payload"]];
+            return [["HTTP data · GET /learn", "payload"]];
+        }
+        function showPhase(index) {
+            current = index;
+            const phase = phases[index];
+            const atEnd = index === phases.length - 1;
+            document.getElementById("start").disabled = true;
+            document.getElementById("previous").disabled = index === 0;
+            document.getElementById("next").disabled = atEnd;
+            document.getElementById("reset").disabled = false;
+            document.getElementById("step-count").textContent = `Step ${index + 1} of ${phases.length}${atEnd ? " · Complete" : ""}`;
+            networkPanel.classList.toggle("running", phase.side === "sender" || phase.side === "transit");
+            networkPanel.classList.toggle("receive", phase.side === "receiver");
+            document.getElementById("direction-label").textContent = phase.side === "sender" ? "Encapsulation · sender" : phase.side === "transit" ? "In transit · network" : "Decapsulation · receiver";
+            document.getElementById("stage-badge").textContent = phase.side === "transit" ? "Transit · router forwards the IP packet" : `${phase.side === "sender" ? "Sender · encapsulating" : "Receiver · decapsulating"} · ${phase.layer ? `Layer ${phase.layer}` : "link hop"}`;
+            const title = document.getElementById("phase-title");
+            const description = document.getElementById("phase-description");
+            const pduLabel = document.getElementById("pdu-label");
+            const detail = document.querySelector(".detail-panel");
+            const packetBox = document.getElementById("packet-view");
+            packetBox.replaceChildren(...payloadParts(phase).map(([text, kind]) => { const part = document.createElement("span"); part.className = `packet-part ${kind}`; part.textContent = text; return part; }));
+            layerRows.forEach(row => {
+                const active = phase.layer !== null && Number(row.dataset.layer) === phase.layer;
+                row.classList.toggle("active", active);
+                row.classList.toggle("done", phase.side === "sender" ? Number(row.dataset.layer) > (phase.layer || 0) : phase.side === "receiver" ? Number(row.dataset.layer) < phase.layer : true);
+            });
+            if (phase.side === "transit") {
+                title.textContent = "Across the network";
+                description.textContent = "Routers examine the destination IP and forward the packet. The link-layer frame is replaced for each outgoing link; this view shows one representative hop.";
+                pduLabel.textContent = "IP packet in a link frame";
+                document.getElementById("detail-step").textContent = "Transit";
+                document.getElementById("detail-kicker").textContent = "NETWORK HOP · ROUTER";
+                document.getElementById("detail-title").textContent = "Forwarding the packet";
+                document.getElementById("tcp-map").innerHTML = "TCP/IP mapping: <strong>Internet + Network Access</strong>";
+                document.getElementById("pdu-chip").textContent = "PDU: IP packet inside a link frame";
+                document.getElementById("layer-function").textContent = "The router forwards at the Internet layer using the destination IP, and sends over the next local link using its network access technology.";
+                document.getElementById("layer-action").textContent = "The IP packet is forwarded. The old link frame is removed and a new frame is made for the next hop; the IP source and destination usually remain the same.";
+                document.getElementById("layer-example").textContent = "A router receives an Ethernet frame and sends the IP packet onward in a frame for its next interface.";
+            } else {
+                const info = layerInfo[phase.layer];
+                const sending = phase.side === "sender";
+                title.textContent = `${sending ? "Encapsulation" : "Decapsulation"} · ${info.name}`;
+                description.textContent = sending ? info.send : info.receive;
+                pduLabel.textContent = info.pdu;
+                document.getElementById("detail-step").textContent = `Layer ${phase.layer} · ${sending ? "Sender" : "Receiver"}`;
+                document.getElementById("detail-kicker").textContent = `OSI LAYER ${phase.layer} · ${sending ? "SENDER" : "RECEIVER"}`;
+                document.getElementById("detail-title").textContent = `Layer ${phase.layer}: ${info.name}`;
+                document.getElementById("tcp-map").innerHTML = `TCP/IP mapping: <strong>${info.tcp}</strong>`;
+                document.getElementById("pdu-chip").textContent = `PDU: ${info.pdu}`;
+                document.getElementById("layer-function").textContent = info.fn;
+                document.getElementById("layer-action").textContent = sending ? info.send : info.receive;
+                document.getElementById("layer-example").textContent = info.example;
+            }
+            if (atEnd) {
+                title.textContent = "Transmission walkthrough complete";
+                description.textContent = "The application data has reached the receiving application after the lower-layer wrappers were processed.";
+                pduLabel.textContent = "HTTP request delivered";
+                if (!simulatorCompletionSaved) {
+                    simulatorCompletionSaved = true;
+                    fetch("/api/modules/simulator/complete", { method: "POST" })
+                        .then(response => { if (!response.ok) throw new Error("Progress save failed"); return response.json(); })
+                        .then(() => { document.getElementById("stage-badge").textContent = "Walkthrough complete · saved to learning progress"; })
+                        .catch(() => { simulatorCompletionSaved = false; document.getElementById("stage-badge").textContent = "Walkthrough complete · progress could not be saved"; });
+                }
+            }
+        }
+        document.getElementById("start").addEventListener("click", () => showPhase(0));
+        document.getElementById("next").addEventListener("click", () => { if (current < phases.length - 1) showPhase(current + 1); });
+        document.getElementById("previous").addEventListener("click", () => { if (current > 0) showPhase(current - 1); });
+        document.getElementById("reset").addEventListener("click", () => {
+            current = -1;
+            simulatorCompletionSaved = false;
+            document.getElementById("start").disabled = false;
+            document.getElementById("previous").disabled = true;
+            document.getElementById("next").disabled = true;
+            document.getElementById("reset").disabled = true;
+            document.getElementById("step-count").textContent = `Ready to start · ${phases.length} steps`;
+            networkPanel.classList.remove("running", "receive");
+            document.getElementById("direction-label").textContent = "Waiting to begin";
+            document.getElementById("stage-badge").textContent = "Ready · Press Start Simulation";
+            document.getElementById("phase-title").textContent = "A sample request is ready";
+            document.getElementById("phase-description").textContent = "The sender will create an HTTP request. Step through the layers to see headers added, carried, and removed.";
+            document.getElementById("pdu-label").textContent = "No packet sent";
+            document.getElementById("packet-view").replaceChildren(Object.assign(document.createElement("span"), {className:"packet-part payload", textContent:"HTTP data · GET /learn"}));
+            document.getElementById("detail-step").textContent = "Waiting";
+            document.getElementById("detail-kicker").textContent = "OSI MODEL · READY";
+            document.getElementById("detail-title").textContent = "Start the simulation";
+            document.getElementById("tcp-map").innerHTML = "TCP/IP mapping: <strong>—</strong>";
+            document.getElementById("pdu-chip").textContent = "PDU: —";
+            document.getElementById("layer-function").textContent = "Each OSI layer describes a different part of network communication.";
+            document.getElementById("layer-action").textContent = "Start the simulation to follow the request one layer at a time.";
+            document.getElementById("layer-example").textContent = "The sample message is “GET /learn” from a browser to a web server.";
+            layerRows.forEach(row => row.classList.remove("active", "done"));
+        });
+        const path = document.getElementById("network-path");
+        const updateTravel = () => path.style.setProperty("--travel-distance", `${Math.max(0, path.clientWidth * .68)}px`);
+        updateTravel();
+        window.addEventListener("resize", updateTravel);
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>TCP/IP Architecture | NetVision AI</title>
+    <style>
+        :root { color-scheme:dark; --bg:#0b1220; --panel:#111b2c; --line:rgba(148,170,205,.16); --text:#edf4ff; --muted:#91a2bd; --cyan:#5ce1e6; --blue:#719bff; --violet:#bd91ff; --green:#63ddb0; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0%,rgba(48,91,151,.18),transparent 34rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .shell { max-width:1180px; margin:auto; padding:0 28px 38px; }
+        header { height:70px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:750; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#07131d; background:linear-gradient(140deg,var(--cyan),#76a6ff); font-weight:900; }
+        .brand em { color:var(--cyan); font-style:normal; }
+        .back { color:#a9bad1; font-size:12px; }
+        .back:hover { color:var(--cyan); }
+        .intro { padding:35px 0 23px; }
+        .eyebrow { margin:0 0 9px; color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(27px,4vw,38px); letter-spacing:-1.1px; }
+        .intro p { max-width:710px; margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.7; }
+        .layout { display:grid; grid-template-columns:minmax(310px,.88fr) minmax(0,1.25fr); gap:17px; align-items:start; }
+        .panel { border:1px solid var(--line); border-radius:15px; background:rgba(17,27,44,.82); }
+        .diagram { padding:19px; }
+        .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; }
+        .panel-heading h2 { margin:0; font-size:14px; }
+        .hint { color:#7487a3; font-size:10px; }
+        .flow { display:flex; align-items:center; justify-content:center; gap:9px; padding:9px 0 13px; color:#a8b8cd; font-size:10px; }
+        .flow b { color:var(--cyan); font-size:15px; }
+        .stack { display:grid; gap:9px; }
+        .layer-button { --accent:var(--cyan); width:100%; min-height:73px; padding:11px 13px; display:grid; grid-template-columns:37px minmax(0,1fr) 18px; align-items:center; gap:12px; border:1px solid rgba(148,170,205,.13); border-radius:11px; color:var(--text); background:linear-gradient(100deg,rgba(25,41,63,.92),rgba(17,29,47,.92)); text-align:left; cursor:pointer; transition:transform .16s ease,border-color .16s ease,background .16s ease; }
+        .layer-button:hover { transform:translateX(3px); border-color:color-mix(in srgb,var(--accent) 55%,transparent); }
+        .layer-button[aria-pressed="true"] { border-color:color-mix(in srgb,var(--accent) 75%,transparent); background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 14%,#152238),#142239); box-shadow:inset 3px 0 var(--accent),0 5px 18px rgba(0,0,0,.12); }
+        .layer-num { width:33px; height:33px; display:grid; place-items:center; border-radius:9px; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,#111b2c); font-size:12px; font-weight:800; }
+        .layer-name { display:block; font-size:13px; font-weight:700; }
+        .layer-summary { display:block; margin-top:4px; color:#8294ae; font-size:10px; }
+        .layer-chevron { color:#6e829e; }
+        .layer-button[data-layer="application"] { --accent:#5ce1e6; }
+        .layer-button[data-layer="transport"] { --accent:#719bff; }
+        .layer-button[data-layer="internet"] { --accent:#bd91ff; }
+        .layer-button[data-layer="access"] { --accent:#63ddb0; }
+        .signal { display:flex; align-items:center; justify-content:center; gap:6px; padding:13px 0 0; color:#8092ad; font-size:10px; }
+        .signal-line { width:31px; height:1px; background:linear-gradient(90deg,var(--green),var(--cyan)); }
+        .detail { min-height:419px; padding:22px; }
+        .detail-kicker { display:inline-flex; align-items:center; gap:7px; padding:6px 9px; border:1px solid rgba(92,225,230,.2); border-radius:20px; color:#9be9e8; background:rgba(92,225,230,.07); font-size:10px; font-weight:700; }
+        .detail h2 { margin:15px 0 7px; font-size:25px; letter-spacing:-.65px; }
+        .detail-subtitle { margin:0; color:var(--muted); font-size:12px; }
+        .info-block { margin-top:20px; padding-top:15px; border-top:1px solid var(--line); }
+        .info-block h3 { margin:0 0 7px; color:#b5c6dc; font-size:10px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+        .info-block p { margin:0; color:#d6e1ef; font-size:12px; line-height:1.7; }
+        .protocols { display:flex; flex-wrap:wrap; gap:7px; }
+        .protocol { padding:6px 9px; border:1px solid rgba(113,155,255,.2); border-radius:7px; color:#b7caff; background:rgba(113,155,255,.08); font-size:10px; }
+        .detail-nav { display:flex; justify-content:space-between; gap:10px; margin-top:19px; }
+        .step-button { padding:9px 11px; border:1px solid var(--line); border-radius:8px; color:#bfd0e5; background:#142136; font:inherit; font-size:10px; cursor:pointer; }
+        .step-button:hover:not(:disabled) { border-color:rgba(92,225,230,.4); color:var(--cyan); }
+        .step-button:disabled { opacity:.4; cursor:not-allowed; }
+        .concept-note { margin-top:16px; padding:12px 14px; border-left:2px solid var(--blue); border-radius:0 9px 9px 0; color:#9eafc5; background:rgba(113,155,255,.06); font-size:10px; line-height:1.65; }
+        .concept-note strong { color:#d4e1f2; }
+        footer { padding-top:25px; color:#687d99; text-align:center; font-size:10px; }
+        button:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+        @media(max-width:800px) { .layout { grid-template-columns:1fr; } .detail { min-height:0; } }
+        @media(max-width:520px) { .shell { padding:0 15px 28px; } header { height:59px; } .intro { padding:25px 0 19px; } .diagram,.detail { padding:15px; } .layer-button { min-height:67px; } .detail h2 { font-size:22px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header><a class="brand" href="/"><span class="brand-mark">N</span><span>NetVision <em>AI</em></span></a><a class="back" href="/">← &nbsp;Back to dashboard</a></header>
+        <main>
+            <section class="intro"><p class="eyebrow">Internet protocol suite</p><h1>The TCP/IP 4-layer model</h1><p>TCP/IP describes the protocol suite used for communication across the internet. Select a layer to explore its role and see how data is carried between applications and the network medium.</p></section>
+            {% set module_id = 'tcpip' %}{% include 'completion_control.html' %}
+            <section class="layout" aria-label="Interactive TCP/IP architecture lesson">
+                <div class="panel diagram">
+                    <div class="panel-heading"><h2>Explore the layers</h2><span class="hint">Select any layer</span></div>
+                    <div class="flow" aria-label="Sending data moves down the layers"><span>Sending data</span><b aria-hidden="true">↓</b><span>Encapsulation</span></div>
+                    <div class="stack" role="group" aria-label="TCP/IP layers, top to bottom">
+                        <button class="layer-button" type="button" data-layer="application" aria-pressed="true"><span class="layer-num">04</span><span><span class="layer-name">Application Layer</span><span class="layer-summary">Services and formats used by applications</span></span><span class="layer-chevron">›</span></button>
+                        <button class="layer-button" type="button" data-layer="transport" aria-pressed="false"><span class="layer-num">03</span><span><span class="layer-name">Transport Layer</span><span class="layer-summary">Communication between application processes</span></span><span class="layer-chevron">›</span></button>
+                        <button class="layer-button" type="button" data-layer="internet" aria-pressed="false"><span class="layer-num">02</span><span><span class="layer-name">Internet Layer</span><span class="layer-summary">IP addressing and routing between networks</span></span><span class="layer-chevron">›</span></button>
+                        <button class="layer-button" type="button" data-layer="access" aria-pressed="false"><span class="layer-num">01</span><span><span class="layer-name">Network Access Layer</span><span class="layer-summary">Frames and signals on the local link</span></span><span class="layer-chevron">›</span></button>
+                    </div>
+                    <div class="signal"><span>Local link / medium</span><span class="signal-line" aria-hidden="true"></span><span>bits</span></div>
+                    <div class="flow" aria-label="Receiving data moves up the layers"><span>Receiving data</span><b aria-hidden="true">↑</b><span>Decapsulation</span></div>
+                </div>
+                <article class="panel detail" aria-live="polite" aria-atomic="true">
+                    <span class="detail-kicker" id="detail-kicker">APPLICATION LAYER · TOP OF THE STACK</span>
+                    <h2 id="detail-title">Application Layer</h2>
+                    <p class="detail-subtitle" id="detail-subtitle"></p>
+                    <div class="info-block"><h3>Main responsibility</h3><p id="detail-responsibility"></p></div>
+                    <div class="info-block"><h3>In simple terms</h3><p id="detail-simple"></p></div>
+                    <div class="info-block"><h3>Real-world example</h3><p id="detail-example"></p></div>
+                    <div class="info-block"><h3>Common protocols</h3><div class="protocols" id="detail-protocols"></div></div>
+                    <div class="detail-nav"><button class="step-button" type="button" id="higher">↑ &nbsp; Higher layer</button><button class="step-button" type="button" id="lower">Lower layer &nbsp; ↓</button></div>
+                </article>
+            </section>
+            <aside class="concept-note"><strong>About the model:</strong> TCP/IP is commonly taught with four layers. Some books use a five-layer model that splits Network Access into Data Link and Physical, while other descriptions combine Internet and Transport differently. Real protocols can also cross neat layer boundaries. This lesson uses the four-layer arrangement requested here.</aside>
+        </main>
+        <footer>NetVision AI · Learn the layers. Understand the connection.</footer>
+    </div>
+    <script>
+        const layerOrder = ["application", "transport", "internet", "access"];
+        const layers = {
+            application: {name:"Application Layer", subtitle:"Network services and protocols used by applications", responsibility:"Provides the protocols and data formats that application programs use to exchange information. It includes familiar services such as web requests, name lookup, email, and configuration.", simple:"When an app needs something over the network, it uses an application protocol to describe the request and response. The application layer is a suite of protocols, not a single program or user interface.", example:"A browser sends an HTTP request for a page. DNS can first translate the site's domain name into an IP address.", protocols:["HTTP / HTTPS","DNS","SMTP / IMAP","SSH","DHCP"]},
+            transport: {name:"Transport Layer", subtitle:"End-to-end communication between processes", responsibility:"Carries data between processes on hosts, using port numbers to identify endpoints. TCP provides an ordered, reliable byte stream with retransmission and flow/congestion control; UDP provides datagrams without built-in delivery or ordering guarantees.", simple:"It delivers data to the right networked application. TCP checks and re-sends missing pieces when needed; UDP has less built-in overhead and leaves recovery to the application when required.", example:"A web connection may use TCP to carry HTTPS traffic. A real-time application may use UDP when it prefers timely data over retransmission.", protocols:["TCP","UDP","SCTP"]},
+            internet: {name:"Internet Layer", subtitle:"Logical addressing and packet forwarding across networks", responsibility:"Provides internetwork addressing and best-effort packet delivery between hosts across multiple networks. Routers use destination IP addresses and routing information to forward packets. IP itself does not guarantee delivery, order, or recovery.", simple:"This layer chooses how a packet can travel between networks. Each router forwards it toward its destination using the IP address; packets can take different paths.", example:"An IPv4 or IPv6 packet from a laptop crosses home, provider, and transit routers to reach a web server. ICMP carries control and diagnostic messages such as those used by ping.", protocols:["IPv4 / IPv6","ICMP","IGMP","IPsec"]},
+            access: {name:"Network Access Layer", subtitle:"Communication over the directly connected network link", responsibility:"Describes how an IP packet is carried over a local network technology, including framing, link addressing, and the physical signaling needed to transmit bits. The specific functions depend on the medium and link protocol.", simple:"This is the local part of the trip: putting an IP packet into a frame for Ethernet or Wi-Fi, then sending the bits over cable, fiber, or radio. At each router, the link frame is replaced for the next link while the IP packet is forwarded.", example:"A laptop sends an Ethernet frame to its home router, or sends a Wi-Fi frame through an access point. The router removes that local frame and creates a new link frame for the next hop.", protocols:["Ethernet (802.3)","Wi-Fi (802.11)","PPP","ARP"]}
+        };
+        const buttons = [...document.querySelectorAll(".layer-button")];
+        let selected = "application";
+        function selectLayer(key) {
+            selected = key;
+            const layer = layers[key];
+            const index = layerOrder.indexOf(key);
+            buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.layer === key)));
+            document.getElementById("detail-kicker").textContent = `${layer.name.toUpperCase()} · ${index === 0 ? "TOP OF THE STACK" : index === layerOrder.length - 1 ? "BOTTOM OF THE STACK" : "TCP/IP MODEL"}`;
+            document.getElementById("detail-title").textContent = layer.name;
+            document.getElementById("detail-subtitle").textContent = layer.subtitle;
+            document.getElementById("detail-responsibility").textContent = layer.responsibility;
+            document.getElementById("detail-simple").textContent = layer.simple;
+            document.getElementById("detail-example").textContent = layer.example;
+            const protocolBox = document.getElementById("detail-protocols");
+            protocolBox.replaceChildren(...layer.protocols.map(item => { const tag = document.createElement("span"); tag.className = "protocol"; tag.textContent = item; return tag; }));
+            document.getElementById("higher").disabled = index === 0;
+            document.getElementById("lower").disabled = index === layerOrder.length - 1;
+        }
+        buttons.forEach(button => button.addEventListener("click", () => selectLayer(button.dataset.layer)));
+        document.getElementById("higher").addEventListener("click", () => { const i = layerOrder.indexOf(selected); if (i > 0) selectLayer(layerOrder[i - 1]); });
+        document.getElementById("lower").addEventListener("click", () => { const i = layerOrder.indexOf(selected); if (i < layerOrder.length - 1) selectLayer(layerOrder[i + 1]); });
+        document.addEventListener("keydown", event => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const i = layerOrder.indexOf(selected);
+            if (event.key === "ArrowUp" && i > 0) { event.preventDefault(); selectLayer(layerOrder[i - 1]); }
+            if (event.key === "ArrowDown" && i < layerOrder.length - 1) { event.preventDefault(); selectLayer(layerOrder[i + 1]); }
+        });
+        selectLayer(selected);
+    </script>
+</body>
+</html>

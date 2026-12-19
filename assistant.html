@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Networking Learning Assistant | NetVision AI</title>
+    <style>
+        :root { color-scheme:dark; --bg:#0b1220; --panel:#111b2c; --line:rgba(148,170,205,.16); --text:#edf4ff; --muted:#91a2bd; --cyan:#5ce1e6; --blue:#719bff; --violet:#bd91ff; --green:#63ddb0; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0%,rgba(48,91,151,.18),transparent 34rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .shell { max-width:1040px; margin:auto; padding:0 26px 30px; }
+        header { height:68px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:750; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#07131d; background:linear-gradient(140deg,var(--cyan),#76a6ff); font-weight:900; }
+        .brand em { color:var(--cyan); font-style:normal; }
+        .back { color:#a9bad1; font-size:12px; }
+        .back:hover { color:var(--cyan); }
+        .intro { padding:27px 0 16px; }
+        .eyebrow { margin:0 0 8px; color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(25px,3vw,33px); letter-spacing:-.8px; }
+        .intro p { max-width:700px; margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+        .notice { display:flex; align-items:center; gap:9px; margin:0 0 13px; padding:9px 12px; border:1px solid rgba(189,145,255,.2); border-radius:9px; color:#b7a8d2; background:rgba(189,145,255,.055); font-size:10px; line-height:1.5; }
+        .notice strong { color:#e0ceff; }
+        .chat-panel { display:flex; flex-direction:column; min-height:570px; max-height:calc(100vh - 235px); border:1px solid var(--line); border-radius:15px; overflow:hidden; background:rgba(17,27,44,.88); box-shadow:0 18px 50px rgba(0,0,0,.13); }
+        .chat-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 17px; border-bottom:1px solid var(--line); background:rgba(19,31,50,.72); }
+        .assistant-identity { display:flex; align-items:center; gap:10px; }
+        .assistant-icon { width:34px; height:34px; display:grid; place-items:center; border:1px solid rgba(189,145,255,.28); border-radius:11px; color:#d5b6ff; background:rgba(189,145,255,.1); font-size:16px; }
+        .assistant-name { font-size:11px; font-weight:750; }
+        .assistant-status { display:flex; align-items:center; gap:6px; margin-top:3px; color:#8296b2; font-size:9px; }
+        .status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 9px rgba(99,221,176,.5); }
+        .clear-button { padding:7px 9px; border:1px solid var(--line); border-radius:7px; color:#91a2bd; background:#142136; font:inherit; font-size:9px; cursor:pointer; }
+        .clear-button:hover { border-color:rgba(92,225,230,.35); color:var(--cyan); }
+        .messages { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:13px; padding:18px clamp(14px,3vw,27px); scrollbar-color:#31425d transparent; }
+        .message-row { display:flex; align-items:flex-start; gap:9px; max-width:91%; animation:enter .18s ease both; }
+        .message-row.user { align-self:flex-end; flex-direction:row-reverse; }
+        .message-avatar { flex:0 0 auto; width:27px; height:27px; display:grid; place-items:center; border:1px solid var(--line); border-radius:9px; color:#a9bbd3; background:#192941; font-size:9px; font-weight:800; }
+        .message-row.assistant .message-avatar { border-color:rgba(189,145,255,.25); color:#d5b6ff; background:rgba(189,145,255,.09); }
+        .bubble { padding:10px 12px; border:1px solid var(--line); border-radius:4px 12px 12px 12px; color:#cbd8e9; background:#17243a; font-size:11px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .message-row.user .bubble { border-color:rgba(92,225,230,.16); border-radius:12px 4px 12px 12px; color:#e0edf8; background:linear-gradient(135deg,#173448,#182a43); }
+        .message-label { display:block; margin-bottom:4px; color:#8195b1; font-size:8px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; }
+        .message-row.user .message-label { color:#77cbd0; }
+        .suggestions { padding:0 clamp(14px,3vw,27px) 13px; }
+        .suggestion-title { margin:0 0 8px 36px; color:#8195b1; font-size:9px; }
+        .suggestion-list { display:flex; flex-wrap:wrap; gap:7px; margin-left:36px; }
+        .suggestion { padding:7px 9px; border:1px solid rgba(113,155,255,.2); border-radius:18px; color:#aebee0; background:rgba(113,155,255,.065); font:inherit; font-size:9px; text-align:left; cursor:pointer; transition:.15s ease; }
+        .suggestion:hover { border-color:rgba(92,225,230,.38); color:#bff6f2; background:rgba(92,225,230,.07); }
+        .composer-wrap { padding:12px 15px 14px; border-top:1px solid var(--line); background:rgba(13,22,36,.77); }
+        .composer { display:flex; align-items:flex-end; gap:9px; padding:7px; border:1px solid rgba(148,170,205,.2); border-radius:11px; background:#101b2c; transition:border-color .15s; }
+        .composer:focus-within { border-color:rgba(92,225,230,.5); }
+        textarea { flex:1; min-width:0; min-height:35px; max-height:110px; resize:vertical; padding:9px 8px; border:0; outline:0; color:var(--text); background:transparent; font:inherit; font-size:11px; line-height:1.5; }
+        textarea::placeholder { color:#6f829e; }
+        .send-button { display:flex; align-items:center; gap:7px; min-height:35px; padding:8px 13px; border:0; border-radius:8px; color:#071923; background:var(--cyan); font:inherit; font-size:10px; font-weight:800; cursor:pointer; transition:background .15s,transform .15s; }
+        .send-button:hover { transform:translateY(-1px); background:#8bf0ef; }
+        .send-button:disabled { opacity:.42; cursor:not-allowed; transform:none; }
+        .composer-hint { margin:7px 4px 0; color:#647995; font-size:8px; }
+        footer { padding-top:15px; color:#687d99; text-align:center; font-size:9px; }
+        @keyframes enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+        button:focus-visible,a:focus-visible,textarea:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+        @media(max-width:650px) { .shell { padding:0 13px 24px; } header { height:58px; } .chat-panel { min-height:calc(100dvh - 200px); max-height:none; height:calc(100dvh - 200px); } .chat-header { padding:11px 12px; } .messages { padding:14px 11px; } .message-row { max-width:96%; } .suggestions { padding:0 11px 11px; } .suggestion-title,.suggestion-list { margin-left:0; } .suggestion-list { gap:6px; } .suggestion { font-size:8px; } .composer-wrap { padding:10px; } .send-button { padding:8px 10px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header><a class="brand" href="/"><span class="brand-mark">N</span><span>NetVision <em>AI</em></span></a><a class="back" href="/">← &nbsp;Back to dashboard</a></header>
+        <main>
+            <section class="intro"><p class="eyebrow">Ask, explore, understand</p><h1>Networking Learning Assistant</h1><p>Ask beginner-friendly questions about network architecture, protocols, addressing, and how data travels. Try a suggestion or type your own question.</p></section>
+            {% set module_id = 'assistant' %}{% include 'completion_control.html' %}
+            <div class="notice"><span aria-hidden="true">✧</span><span><strong>Rule-based educational assistant.</strong> Replies come from built-in networking explanations. No AI model or external API is connected.</span></div>
+            <section class="chat-panel" aria-label="Networking learning assistant chat">
+                <div class="chat-header"><div class="assistant-identity"><span class="assistant-icon" aria-hidden="true">✧</span><div><div class="assistant-name">NetVision Study Assistant</div><div class="assistant-status"><span class="status-dot"></span>Built-in networking knowledge · Session only</div></div></div><button class="clear-button" id="clear-chat" type="button">Clear chat</button></div>
+                <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions">
+                    <div class="message-row assistant"><span class="message-avatar" aria-hidden="true">N</span><div class="bubble"><span class="message-label">Study assistant</span>Hi! I can explain networking topics in simple terms. Ask me about OSI or TCP/IP layers, protocols, IP addresses, or how data moves across a network.</div></div>
+                </div>
+                <div class="suggestions"><p class="suggestion-title">Suggested questions</p><div class="suggestion-list">
+                    <button class="suggestion" type="button">Explain the OSI model.</button>
+                    <button class="suggestion" type="button">What is the difference between TCP and UDP?</button>
+                    <button class="suggestion" type="button">What is an IP address?</button>
+                </div></div>
+                <div class="composer-wrap"><form class="composer" id="chat-form"><textarea id="chat-input" rows="1" aria-label="Ask a networking question" placeholder="Ask a networking question…"></textarea><button class="send-button" id="send-button" type="submit"><span>Send</span><span aria-hidden="true">➤</span></button></form><p class="composer-hint">Enter to send · Shift + Enter for a new line · Conversation stays in this page session</p></div>
+            </section>
+            <footer>Educational information for learning purposes · NetVision AI</footer>
+        </main>
+    </div>
+    <script>
+        function getAssistantReply(question) {
+            const text = question.toLowerCase();
+            if (/\b(osi|open systems interconnection|seven layers)\b/.test(text)) return "The OSI model is a seven-layer framework for understanding network communication, from the Physical layer (signals) up to the Application layer (network services). The layers are Physical, Data Link, Network, Transport, Session, Presentation, and Application. When sending, data moves down the layers and each layer may add control information; the receiver processes it back up. It is a reference model, so real protocols do not always fit one layer perfectly.";
+            if (/\b(tcp\s*(and|vs\.?|versus|or)\s*udp|udp\s*(and|vs\.?|versus|or)\s*tcp|difference between tcp and udp)\b/.test(text)) return "TCP and UDP are Transport layer protocols. TCP creates a connection and provides an ordered, reliable byte stream using acknowledgements and retransmissions; it also has flow and congestion control. UDP sends independent datagrams without built-in delivery or ordering guarantees. TCP is common for many web connections and file transfers; UDP is useful where low delay matters, such as voice or video, and for DNS queries. The application chooses based on its needs.";
+            if (/\b(tcp\/ip|internet protocol suite)\b/.test(text)) return "The common four-layer TCP/IP model is Application, Transport, Internet, and Network Access. Application includes protocols such as HTTP and DNS; Transport carries data between processes (TCP or UDP); Internet uses IP addressing and routing; Network Access handles local-link framing and physical transmission. Some courses use a five-layer version by splitting Network Access into Data Link and Physical.";
+            if (/\b(compare|difference|vs\.?|versus)\b/.test(text) && /\b(osi|tcp\/ip|tcpip)\b/.test(text)) return "OSI is a seven-layer reference model used to explain and troubleshoot networking functions. TCP/IP is the practical protocol suite and architecture used for Internet communication, commonly taught in four layers. A useful approximate mapping is: OSI Application + Presentation + Session → TCP/IP Application; Transport → Transport; Network → Internet; Data Link + Physical → Network Access. This mapping is not exact because real protocols can cross layer boundaries.";
+            if (/\b(ip address|ipv4|ipv6|internet address)\b/.test(text)) return "An IP address is a logical address used to identify an interface or endpoint for communication across IP networks. IPv4 uses 32-bit addresses (for example, 192.0.2.10); IPv6 uses 128-bit addresses. Routers use destination IP addresses to forward packets. An IP address may be private or public and can change, so it is not necessarily a permanent identity for a person or device.";
+            if (/\b(osi layer|layer [1-7]|physical layer|data link|transport layer|network layer|application layer|presentation layer|session layer)\b/.test(text)) return "OSI layers, bottom to top: 1 Physical—signals and media; 2 Data Link—local frames and link addressing; 3 Network—logical addressing and routing; 4 Transport—process-to-process delivery; 5 Session—dialog coordination; 6 Presentation—data representation or transformation; 7 Application—network services used by applications. Tell me a layer number or name if you want its role in more detail.";
+            if (/\b(data transmission|how .*data|packet|encapsulat|decapsulat|data travel|data moves)\b/.test(text)) return "When an application sends data, it passes it down the stack. Transport may add ports and form a segment (TCP) or datagram (UDP); IP adds source and destination addresses to make a packet; the local link wraps it in a frame addressed to the next hop; the physical layer sends bits as signals. At each router, the link frame is replaced for the next link while the IP packet is forwarded. The receiver processes the wrappers upward. This is encapsulation and decapsulation.";
+            if (/\b(dns|domain name)\b/.test(text)) return "DNS (Domain Name System) lets software look up records associated with names such as example.com, including IP address records. A resolver sends queries to DNS servers; ordinary queries commonly use UDP port 53, while TCP is also used in cases such as zone transfers or responses requiring it. DNS finds records; it does not itself carry the web page.";
+            if (/\b(dhcp)\b/.test(text)) return "DHCP (Dynamic Host Configuration Protocol) can automatically provide a host with network settings such as an IP address lease, subnet information, default gateway, and DNS server addresses. A common IPv4 exchange is Discover, Offer, Request, Acknowledge (DORA). DHCP configures a host; it does not route the host's later packets.";
+            if (/\b(http|https|tls|web protocol)\b/.test(text)) return "HTTP is an Application layer protocol for web requests and responses. HTTPS is HTTP protected with TLS. In common HTTP/1.1 and HTTP/2 deployments, HTTPS typically uses TCP; HTTP/3 uses QUIC over UDP. This is a good example of why simplified layer mappings are useful for learning but do not describe every protocol stack exactly.";
+            if (/\b(router|switch|mac address|ethernet|wifi|wi-fi)\b/.test(text)) return "A switch commonly forwards link-layer frames within a LAN using MAC address information. A router forwards IP packets between networks using IP addresses and routing information. Ethernet and Wi-Fi provide local network access technologies; a router typically removes a frame received on one link and creates a new frame for the next link.";
+            if (/\b(protocol|port number|port)\b/.test(text)) return "A network protocol is an agreed set of message formats and rules that lets systems communicate. Protocols operate at different parts of the stack: HTTP and DNS provide application services, TCP and UDP carry data between processes, IP addresses and forwards packets, and Ethernet or Wi-Fi carry packets over a local link. Transport port numbers help deliver data to the right process on a host.";
+            if (/\b(subnet|subnet mask|cidr|\/\d{1,2})\b/.test(text)) return "A subnet prefix (such as /24) marks how many leading IP address bits identify the network. Hosts use the prefix to decide whether a destination is on the local subnet or should be sent to a router. For example, an IPv4 /24 contains 256 total addresses; in a typical subnet, the network and broadcast addresses are reserved, leaving 254 usable host addresses.";
+            return "I can help with OSI and TCP/IP layers, TCP vs UDP, IP addresses and subnetting, DNS, DHCP, HTTP/HTTPS, routers and switches, or data transmission. Try a suggested question, or include a topic name and I’ll explain the matching networking concept from my built-in study notes.";
+        }
+
+        const messages = document.getElementById("messages");
+        const input = document.getElementById("chat-input");
+        const form = document.getElementById("chat-form");
+        function addMessage(kind, text) {
+            const row = document.createElement("div"); row.className = `message-row ${kind}`;
+            const avatar = document.createElement("span"); avatar.className = "message-avatar"; avatar.setAttribute("aria-hidden", "true"); avatar.textContent = kind === "user" ? "You" : "N";
+            const bubble = document.createElement("div"); bubble.className = "bubble";
+            const label = document.createElement("span"); label.className = "message-label"; label.textContent = kind === "user" ? "You" : "Study assistant";
+            bubble.append(label, document.createTextNode(text)); row.append(avatar, bubble); messages.append(row); messages.scrollTop = messages.scrollHeight;
+        }
+        function sendMessage(text) {
+            const question = text.trim();
+            if (!question) return;
+            addMessage("user", question);
+            addMessage("assistant", getAssistantReply(question));
+            input.value = ""; input.focus();
+        }
+        form.addEventListener("submit", event => { event.preventDefault(); sendMessage(input.value); });
+        input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(input.value); } });
+        document.querySelectorAll(".suggestion").forEach(button => button.addEventListener("click", () => sendMessage(button.textContent)));
+        document.getElementById("clear-chat").addEventListener("click", () => {
+            messages.replaceChildren();
+            addMessage("assistant", "Hi! I can explain networking topics in simple terms. Ask me about OSI or TCP/IP layers, protocols, IP addresses, or how data moves across a network.");
+            input.focus();
+        });
+    </script>
+</body>
+</html>

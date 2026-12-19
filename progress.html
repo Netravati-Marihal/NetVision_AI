@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Learning Progress | NetVision AI</title>
+    <style>
+        :root { color-scheme:dark; --bg:#0b1220; --panel:#111b2c; --line:rgba(148,170,205,.16); --text:#edf4ff; --muted:#91a2bd; --cyan:#5ce1e6; --blue:#719bff; --violet:#bd91ff; --green:#63ddb0; --orange:#ffbe72; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0%,rgba(48,91,151,.18),transparent 34rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .shell { max-width:1160px; margin:auto; padding:0 27px 38px; }
+        header { height:68px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:750; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#07131d; background:linear-gradient(140deg,var(--cyan),#76a6ff); font-weight:900; }
+        .brand em { color:var(--cyan); font-style:normal; }
+        .back { color:#a9bad1; font-size:12px; }.back:hover { color:var(--cyan); }
+        .intro { padding:31px 0 20px; }
+        .eyebrow { margin:0 0 8px; color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(26px,4vw,36px); letter-spacing:-.9px; }
+        .intro p { max-width:720px; margin:9px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+        .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; }
+        .stat-card,.panel { border:1px solid var(--line); border-radius:13px; background:rgba(17,27,44,.82); }
+        .stat-card { min-height:99px; padding:15px 16px; }
+        .stat-label { color:#8ea1bc; font-size:9px; font-weight:750; letter-spacing:.6px; text-transform:uppercase; }
+        .stat-value { margin-top:9px; color:#eff7ff; font-size:25px; font-weight:750; letter-spacing:-.7px; }
+        .stat-note { margin-top:3px; color:#768ba7; font-size:9px; }
+        .overview { display:grid; grid-template-columns:1fr 1.45fr; gap:12px; margin-top:12px; }
+        .panel { padding:17px 18px; }
+        .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+        .panel-heading h2 { margin:0; font-size:13px; }
+        .panel-heading span { color:#8295af; font-size:9px; }
+        .completion-overview { display:flex; align-items:center; gap:17px; }
+        .ring { --value:0%; position:relative; width:87px; height:87px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; background:conic-gradient(var(--cyan) 0 var(--value),#273750 var(--value) 100%); }
+        .ring::before { position:absolute; inset:7px; border-radius:50%; content:""; background:#111b2c; }
+        .ring strong { position:relative; font-size:19px; }
+        .completion-summary strong { display:block; margin-bottom:5px; font-size:11px; }
+        .completion-summary p { margin:0; color:#8ea1bc; font-size:9px; line-height:1.55; }
+        .bar { height:6px; overflow:hidden; border-radius:10px; background:#263650; }
+        .bar span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--cyan),var(--blue)); }
+        .quiz-meter { margin-top:16px; }
+        .meter-label { display:flex; justify-content:space-between; margin-bottom:7px; color:#9aabc2; font-size:9px; }
+        .no-score { padding:12px; border:1px dashed rgba(148,170,205,.19); border-radius:9px; color:#8498b3; background:rgba(12,21,35,.45); font-size:10px; line-height:1.6; }
+        .section-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:12px; margin-top:12px; align-items:start; }
+        .module-list { display:grid; gap:10px; }
+        .module-row { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:9px; }
+        .module-icon { width:27px; height:27px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; color:#7f94b3; background:#17263b; font-size:9px; font-weight:750; }
+        .module-row.completed .module-icon { border-color:rgba(99,221,176,.3); color:var(--green); background:rgba(99,221,176,.08); }
+        .module-main { min-width:0; }
+        .module-name { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; color:#c9d6e7; font-size:10px; }
+        .module-state { color:#7f94ae; white-space:nowrap; font-size:8px; }
+        .module-row.completed .module-state { color:var(--green); }
+        .module-row .bar { height:4px; }
+        .module-row.completed .bar span { background:linear-gradient(90deg,var(--green),var(--cyan)); }
+        .module-percent { width:27px; color:#879ab4; font-size:8px; text-align:right; }
+        .empty-state { padding:13px; border:1px dashed rgba(148,170,205,.19); border-radius:9px; color:#899cb6; background:rgba(12,21,35,.4); font-size:10px; line-height:1.6; }
+        .scores { display:grid; gap:8px; }
+        .score-row { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:9px 10px; border:1px solid rgba(148,170,205,.11); border-radius:8px; background:rgba(20,32,51,.63); }
+        .score-topic { color:#c4d2e5; font-size:9px; font-weight:700; }
+        .score-meta { margin-top:3px; color:#8296b1; font-size:8px; }
+        .score-result { color:#a9f0eb; font-size:13px; font-weight:800; white-space:nowrap; }
+        .activity-list { display:grid; gap:0; }
+        .activity-row { display:grid; grid-template-columns:23px minmax(0,1fr) auto; align-items:start; gap:9px; padding:10px 0; border-bottom:1px solid rgba(148,170,205,.1); }
+        .activity-row:last-child { border-bottom:0; }
+        .activity-dot { width:21px; height:21px; display:grid; place-items:center; border-radius:7px; color:var(--cyan); background:rgba(92,225,230,.08); font-size:9px; }
+        .activity-row.quiz .activity-dot { color:var(--violet); background:rgba(189,145,255,.1); }
+        .activity-title { color:#c7d5e7; font-size:9px; font-weight:650; }
+        .activity-detail { margin-top:3px; color:#8498b3; font-size:8px; line-height:1.45; }
+        .activity-time { color:#7185a0; font-size:8px; white-space:nowrap; }
+        .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+        .link-button { padding:8px 10px; border:1px solid var(--line); border-radius:8px; color:#b6c7df; background:#142136; font-size:9px; }
+        .link-button:hover { border-color:rgba(92,225,230,.4); color:var(--cyan); }
+        footer { padding-top:23px; color:#687d99; text-align:center; font-size:9px; }
+        a:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+        @media(max-width:820px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .overview,.section-grid { grid-template-columns:1fr; } }
+        @media(max-width:480px) { .shell { padding:0 14px 28px; } header { height:59px; } .panel { padding:14px; } .stat-card { min-height:87px; padding:12px; } .stat-value { font-size:22px; } .module-name { font-size:9px; } .activity-row { grid-template-columns:22px minmax(0,1fr); } .activity-time { grid-column:2; margin-top:-4px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header><a class="brand" href="/"><span class="brand-mark">N</span><span>NetVision <em>AI</em></span></a><a class="back" href="/">← &nbsp;Back to dashboard</a></header>
+        <main>
+            <section class="intro"><p class="eyebrow">Your learning overview</p><h1>Learning Progress</h1><p>See the modules you have completed, review quiz results, and pick up where you left off. Progress is saved in a local SQLite database on this application.</p></section>
+            <section class="stats" aria-label="Progress summary">
+                <div class="stat-card"><div class="stat-label">Learning modules</div><div class="stat-value">{{ progress.total_modules }}</div><div class="stat-note">Tracked learning areas</div></div>
+                <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value">{{ progress.completed_count }} <span style="color:#7f94ae;font-size:13px;font-weight:500">/ {{ progress.total_modules }}</span></div><div class="stat-note">Modules marked complete</div></div>
+                <div class="stat-card"><div class="stat-label">Quizzes completed</div><div class="stat-value">{{ progress.quiz_count }}</div><div class="stat-note">Submitted quiz attempts</div></div>
+                <div class="stat-card"><div class="stat-label">Average quiz score</div><div class="stat-value">{% if progress.average_quiz is not none %}{{ progress.average_quiz }}%{% else %}—{% endif %}</div><div class="stat-note">{% if progress.average_quiz is not none %}Across {{ progress.quiz_count }} saved attempt{% if progress.quiz_count != 1 %}s{% endif %}{% else %}Take a quiz to record your first score{% endif %}</div></div>
+            </section>
+
+            <section class="overview" aria-label="Progress indicators">
+                <div class="panel"><div class="panel-heading"><h2>Module completion</h2><span>{{ progress.completed_count }} complete</span></div><div class="completion-overview"><div class="ring" style="--value:{{ progress.module_percentage }}%" role="img" aria-label="{{ progress.module_percentage }} percent of learning modules completed"><strong>{{ progress.module_percentage }}%</strong></div><div class="completion-summary"><strong>{% if progress.completed_count == 0 %}A fresh start{% elif progress.pending_count == 0 %}All modules complete{% else %}Keep your momentum{% endif %}</strong><p>{% if progress.completed_count == 0 %}No modules completed yet. Finish a lesson, simulator walkthrough, or quiz to begin your progress.{% else %}{{ progress.pending_count }} module{% if progress.pending_count != 1 %}s{% endif %} remain. Your completed modules are saved locally.{% endif %}</p></div></div></div>
+                <div class="panel"><div class="panel-heading"><h2>Quiz performance</h2><span>{% if progress.average_quiz is not none %}Average score{% else %}No scores yet{% endif %}</span></div>{% if progress.average_quiz is not none %}<div class="meter-label"><span>Average across all saved quizzes</span><strong>{{ progress.average_quiz }}%</strong></div><div class="bar" role="img" aria-label="Average quiz score {{ progress.average_quiz }} percent"><span style="width:{{ progress.average_quiz }}%"></span></div>{% else %}<div class="no-score">Your quiz chart will appear after you complete a quiz. No score is assumed for a new learner.</div>{% endif %}</div>
+            </section>
+
+            <section class="section-grid">
+                <div class="panel"><div class="panel-heading"><h2>Modules and topics</h2><span>{{ progress.pending_count }} pending</span></div><div class="module-list">
+                    {% for module in progress.modules %}
+                    <div class="module-row {% if module.completed %}completed{% endif %}"><span class="module-icon">{% if module.completed %}✓{% else %}{{ "%02d"|format(loop.index) }}{% endif %}</span><div class="module-main"><div class="module-name"><span>{{ module.name }}</span><span class="module-state">{% if module.completed %}Completed{% else %}Pending{% endif %}</span></div><div class="bar" aria-label="{{ module.name }} {% if module.completed %}complete{% else %}pending{% endif %}"><span style="width:{% if module.completed %}100{% else %}0{% endif %}%"></span></div></div><span class="module-percent">{% if module.completed %}100%{% else %}—{% endif %}</span></div>
+                    {% endfor %}
+                </div><div class="links"><a class="link-button" href="/osi">Continue OSI →</a><a class="link-button" href="/tcpip">Continue TCP/IP →</a><a class="link-button" href="/quiz">Take a quiz →</a></div></div>
+
+                <div class="panel"><div class="panel-heading"><h2>Recent quiz scores</h2><span>{{ progress.quiz_count }} total</span></div>{% if progress.quiz_results %}<div class="scores">{% for result in progress.quiz_results[:6] %}<div class="score-row"><div><div class="score-topic">{% if result.category == 'osi' %}OSI Architecture{% elif result.category == 'tcpip' %}TCP/IP Architecture{% elif result.category == 'fundamentals' %}Networking Fundamentals{% else %}Network Protocols{% endif %}</div><div class="score-meta">{{ result.correct_answers }}/{{ result.total_questions }} correct · {{ result.difficulty|title }} · {{ result.created_at[:10] }}</div></div><div class="score-result">{{ result.percentage|round(0)|int }}%</div></div>{% endfor %}</div>{% else %}<div class="empty-state">No quiz attempts yet. Your scores will show here after you submit a quiz.</div>{% endif %}</div>
+            </section>
+
+            <section class="panel" style="margin-top:12px"><div class="panel-heading"><h2>Recent learning activity</h2><span>Latest {{ progress.activities|length }}</span></div>{% if progress.activities %}<div class="activity-list">{% for activity in progress.activities %}<div class="activity-row {% if activity.activity_type == 'quiz' %}quiz{% endif %}"><span class="activity-dot">{% if activity.activity_type == 'quiz' %}▤{% else %}✓{% endif %}</span><div><div class="activity-title">{{ activity.title }}</div><div class="activity-detail">{{ activity.details }}</div></div><time class="activity-time" datetime="{{ activity.created_at }}">{{ activity.created_at.replace('T', ' ')[:16] }} UTC</time></div>{% endfor %}</div>{% else %}<div class="empty-state">No recent activity yet. Complete a learning module or submit a quiz and it will be recorded here.</div>{% endif %}</section>
+        </main>
+        <footer>Progress and quiz scores are stored locally in this project's SQLite database.</footer>
+    </div>
+</body>
+</html>

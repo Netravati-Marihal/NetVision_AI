@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>NetVision AI | Networking Learning Hub</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1220;
+            --panel: #111b2c;
+            --panel-soft: #152238;
+            --line: rgba(148, 170, 205, .14);
+            --text: #edf4ff;
+            --muted: #91a2bd;
+            --cyan: #5ce1e6;
+            --blue: #719bff;
+            --purple: #bd91ff;
+            --green: #63ddb0;
+            --orange: #ffbe72;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 76% 0%, rgba(48, 91, 151, .18), transparent 34rem),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        a { color: inherit; text-decoration: none; }
+        .app-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar {
+            position: sticky; top: 0; height: 100vh; padding: 25px 17px;
+            border-right: 1px solid var(--line); background: rgba(10, 17, 30, .88);
+            display: flex; flex-direction: column;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; padding: 2px 9px 31px; }
+        .brand-mark {
+            width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+            color: #07131d; font-size: 19px; font-weight: 900;
+            background: linear-gradient(140deg, var(--cyan), #76a6ff);
+            box-shadow: 0 7px 24px rgba(92, 225, 230, .19);
+        }
+        .brand-name { font-size: 16px; font-weight: 750; letter-spacing: -.35px; }
+        .brand-name span { color: var(--cyan); }
+        .nav-label { padding: 0 11px; margin: 0 0 10px; color: #657793; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+        .nav-list { display: grid; gap: 5px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #9aabc4; font-size: 13px; transition: .18s ease; }
+        .nav-link:hover, .nav-link.active { color: var(--text); background: #17263b; }
+        .nav-link.active { box-shadow: inset 2px 0 var(--cyan); }
+        .nav-icon { width: 19px; text-align: center; color: #7f94b5; font-size: 15px; }
+        .nav-link.active .nav-icon { color: var(--cyan); }
+        .sidebar-bottom { margin-top: auto; }
+        .tip-card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(145deg, rgba(34, 55, 82, .7), rgba(18, 29, 47, .75)); }
+        .tip-card strong { display: block; margin-bottom: 7px; font-size: 12px; }
+        .tip-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .side-foot { padding: 17px 9px 0; color: #657793; font-size: 10px; }
+        .main { min-width: 0; padding: 0 42px 36px; }
+        .topbar { height: 75px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+        .crumb { color: var(--muted); font-size: 12px; }
+        .crumb b { color: #d9e5f7; font-weight: 600; }
+        .top-actions { display: flex; align-items: center; gap: 15px; }
+        .status { display: flex; align-items: center; gap: 7px; color: #a7b6ca; font-size: 11px; }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(99, 221, 176, .7); }
+        .avatar { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(92,225,230,.28); border-radius: 50%; color: var(--cyan); background: #183044; font-size: 11px; font-weight: 750; }
+        .content { max-width: 1180px; margin: 0 auto; }
+        .welcome { display: flex; justify-content: space-between; align-items: flex-end; gap: 22px; padding: 35px 0 24px; }
+        .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: 1.45px; text-transform: uppercase; }
+        .eyebrow::before { width: 19px; height: 1px; content: ""; background: var(--cyan); }
+        h1 { margin: 0; font-size: clamp(25px, 3vw, 35px); letter-spacing: -1.2px; line-height: 1.15; }
+        .welcome-copy { margin: 10px 0 0; max-width: 570px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+        .date-chip { flex: 0 0 auto; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; color: #a7b6ca; background: rgba(17, 27, 44, .7); font-size: 11px; }
+        .hero {
+            position: relative; overflow: hidden; min-height: 190px; padding: 28px 31px; border: 1px solid rgba(106, 161, 224, .2); border-radius: 17px;
+            background: linear-gradient(105deg, #142942 0%, #172b43 53%, #18253d 100%);
+        }
+        .hero::after { position: absolute; content: ""; width: 330px; height: 230px; right: -30px; top: -25px; opacity: .58; background: radial-gradient(circle, rgba(55, 183, 210, .2), transparent 67%); pointer-events: none; }
+        .hero-copy { position: relative; z-index: 1; max-width: 530px; }
+        .hero-tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid rgba(92,225,230,.2); border-radius: 20px; color: #9be9e8; background: rgba(92,225,230,.07); font-size: 10px; font-weight: 700; }
+        .hero h2 { margin: 13px 0 8px; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: -.6px; }
+        .hero p { max-width: 470px; margin: 0; color: #a7b8ce; font-size: 12px; line-height: 1.6; }
+        .hero-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 17px; padding: 10px 14px; border-radius: 8px; color: #081823; background: var(--cyan); font-size: 11px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease; }
+        .hero-button:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(92,225,230,.2); }
+        .network-art { position: absolute; z-index: 0; width: 300px; height: 200px; right: 25px; top: 1px; opacity: .85; }
+        .network-art .wire { position: absolute; height: 1px; transform-origin: left; background: linear-gradient(90deg, rgba(92,225,230,.04), rgba(92,225,230,.58), rgba(113,155,255,.14)); }
+        .network-art .w1 { width: 132px; left: 89px; top: 74px; transform: rotate(-25deg); }
+        .network-art .w2 { width: 120px; left: 93px; top: 77px; transform: rotate(28deg); }
+        .network-art .w3 { width: 103px; left: 97px; top: 78px; transform: rotate(88deg); }
+        .network-art .w4 { width: 83px; left: 196px; top: 21px; transform: rotate(71deg); }
+        .network-art .node { position: absolute; display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid rgba(92,225,230,.65); border-radius: 12px; color: #adf8f3; background: rgba(20, 54, 71, .9); box-shadow: 0 0 25px rgba(92,225,230,.16); font-size: 13px; }
+        .network-art .n1 { left: 75px; top: 58px; width: 43px; height: 43px; border-radius: 14px; font-size: 17px; }
+        .network-art .n2 { left: 205px; top: 10px; color: #a9baff; border-color: rgba(113,155,255,.55); background: rgba(33,48,83,.9); }
+        .network-art .n3 { left: 215px; top: 118px; color: #d2b1ff; border-color: rgba(189,145,255,.55); background: rgba(50,39,77,.9); }
+        .network-art .n4 { left: 88px; top: 139px; color: #a6f5cf; border-color: rgba(99,221,176,.5); background: rgba(26,63,61,.9); }
+        .section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin: 29px 0 14px; }
+        .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.25px; }
+        .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+        .text-link { color: var(--cyan); font-size: 11px; font-weight: 700; }
+        .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+        .module-card { position: relative; min-height: 158px; padding: 17px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(150deg, rgba(20,32,51,.94), rgba(15,25,41,.94)); transition: transform .18s ease, border-color .18s ease; }
+        .module-card:hover { transform: translateY(-3px); border-color: rgba(92,225,230,.3); }
+        .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+        .module-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; font-size: 16px; }
+        .tone-cyan { color: var(--cyan); background: rgba(92,225,230,.1); }
+        .tone-blue { color: var(--blue); background: rgba(113,155,255,.12); }
+        .tone-purple { color: var(--purple); background: rgba(189,145,255,.12); }
+        .tone-green { color: var(--green); background: rgba(99,221,176,.1); }
+        .tone-orange { color: var(--orange); background: rgba(255,190,114,.1); }
+        .arrow { color: #647996; font-size: 15px; }
+        .module-card h3 { margin: 15px 0 6px; font-size: 13px; font-weight: 700; }
+        .module-card p { max-width: 280px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .lower-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 13px; margin-top: 22px; }
+        .progress-panel, .path-panel { padding: 17px 19px; border: 1px solid var(--line); border-radius: 13px; background: rgba(17,27,44,.72); }
+        .panel-title { display: flex; justify-content: space-between; align-items: center; }
+        .panel-title h3 { margin: 0; font-size: 13px; }
+        .panel-title span { color: var(--muted); font-size: 10px; }
+        .progress-content { display: flex; align-items: center; gap: 17px; margin-top: 18px; }
+        .progress-ring { --progress: 0%; width: 75px; height: 75px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--cyan) 0 var(--progress), #25354d var(--progress) 100%); position: relative; }
+        .progress-ring::before { position: absolute; inset: 6px; border-radius: 50%; content: ""; background: #111b2c; }
+        .progress-ring strong { position: relative; font-size: 17px; }
+        .progress-meta strong { display: block; margin-bottom: 5px; font-size: 12px; }
+        .progress-meta p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+        .path-list { display: grid; gap: 11px; margin-top: 16px; }
+        .path-row { display: flex; align-items: center; gap: 10px; color: #bac7d9; font-size: 10px; }
+        .path-number { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--cyan); background: #15263a; font-size: 9px; }
+        footer { padding: 26px 0 0; color: #64748b; text-align: center; font-size: 10px; }
+        @media (max-width: 950px) {
+            .app-shell { grid-template-columns: 205px minmax(0, 1fr); }
+            .main { padding: 0 25px 30px; }
+            .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .network-art { right: -55px; opacity: .5; }
+        }
+        @media (max-width: 680px) {
+            .app-shell { display: block; }
+            .sidebar { position: static; height: auto; padding: 13px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+            .brand { padding: 0 2px 13px; }
+            .nav-label, .sidebar-bottom { display: none; }
+            .nav-list { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+            .nav-link { flex: 0 0 auto; gap: 7px; padding: 9px 10px; font-size: 11px; }
+            .nav-link.active { box-shadow: inset 0 -2px var(--cyan); }
+            .main { padding: 0 17px 25px; }
+            .topbar { height: 54px; }
+            .status { font-size: 0; gap: 0; }
+            .status-dot { width: 8px; height: 8px; }
+            .welcome { align-items: flex-start; padding: 25px 0 18px; }
+            .date-chip { display: none; }
+            .hero { min-height: 186px; padding: 22px 19px; }
+            .hero-copy { max-width: 82%; }
+            .hero p { font-size: 11px; }
+            .network-art { right: -150px; opacity: .28; }
+            .section-heading { margin-top: 23px; }
+            .module-grid { gap: 9px; }
+            .module-card { min-height: 157px; padding: 13px; }
+            .module-card h3 { font-size: 12px; }
+            .module-card p { font-size: 10px; }
+            .lower-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+        }
+        @media (max-width: 380px) {
+            .module-grid { grid-template-columns: 1fr; }
+            .module-card { min-height: 135px; }
+            .hero-copy { max-width: 100%; }
+            .network-art { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Main navigation">
+            <a class="brand" href="#home" aria-label="NetVision AI home">
+                <span class="brand-mark" aria-hidden="true">N</span>
+                <span class="brand-name">NetVision <span>AI</span></span>
+            </a>
+            <p class="nav-label">Learning hub</p>
+            <nav class="nav-list">
+                <a class="nav-link active" href="#home"><span class="nav-icon">⌂</span>Dashboard</a>
+                <a class="nav-link" href="/osi"><span class="nav-icon">◈</span>OSI Architecture</a>
+                <a class="nav-link" href="/tcpip"><span class="nav-icon">◎</span>TCP/IP Architecture</a>
+                <a class="nav-link" href="/compare"><span class="nav-icon">⇄</span>OSI vs TCP/IP</a>
+                <a class="nav-link" href="/simulator"><span class="nav-icon">⌁</span>Network Simulator</a>
+                <a class="nav-link" href="/assistant"><span class="nav-icon">✧</span>AI Assistant</a>
+                <a class="nav-link" href="/quiz"><span class="nav-icon">▤</span>AI Quiz</a>
+                <a class="nav-link" href="/progress"><span class="nav-icon">↗</span>Learning Progress</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="tip-card"><strong>Quick learning tip</strong><p>Start with the OSI layers, then map each one to the TCP/IP model.</p></div>
+                <div class="side-foot">Built for curious minds · v1.0</div>
+            </div>
+        </aside>
+
+        <main class="main" id="home">
+            <header class="topbar">
+                <div class="crumb">Learning hub <span aria-hidden="true">/</span> <b>Dashboard</b></div>
+                <div class="top-actions"><span class="status"><span class="status-dot"></span>Learning mode</span><span class="avatar" aria-label="Guest profile">NV</span></div>
+            </header>
+            <div class="content">
+                <section class="welcome" aria-labelledby="welcome-title">
+                    <div><p class="eyebrow">Your networking workspace</p><h1 id="welcome-title">Welcome to NetVision AI</h1><p class="welcome-copy">Build a clear picture of how networks work, one layer at a time. Explore the architecture, follow data across a network, and strengthen what you learn.</p></div>
+                    <div class="date-chip">✦ &nbsp; Learn at your own pace</div>
+                </section>
+
+                <section class="hero" aria-labelledby="hero-title">
+                    <div class="hero-copy">
+                        <span class="hero-tag"><span aria-hidden="true">✦</span> YOUR NETWORKING JOURNEY STARTS HERE</span>
+                        <h2 id="hero-title">See how the network connects.</h2>
+                        <p>From physical signals to the applications you use every day, discover how the layers work together to move information.</p>
+                        <a class="hero-button" href="/osi">Explore the OSI model <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div class="network-art" aria-hidden="true"><i class="wire w1"></i><i class="wire w2"></i><i class="wire w3"></i><i class="wire w4"></i><span class="node n1">⌘</span><span class="node n2">◇</span><span class="node n3">▤</span><span class="node n4">⌁</span></div>
+                </section>
+
+                <section aria-labelledby="modules-title">
+                    <div class="section-heading"><div><h2 id="modules-title">Explore learning modules</h2><p>Choose a topic and start exploring</p></div><a class="text-link" href="#modules">View all modules&nbsp; →</a></div>
+                    <div class="module-grid" id="modules">
+                        <a class="module-card" id="osi" href="/osi"><div class="card-top"><span class="module-icon tone-cyan">◈</span><span class="arrow">↗</span></div><h3>OSI Architecture</h3><p>Explore all seven layers and understand how each one supports network communication.</p></a>
+                        <a class="module-card" id="tcpip" href="/tcpip"><div class="card-top"><span class="module-icon tone-blue">◎</span><span class="arrow">↗</span></div><h3>TCP/IP Architecture</h3><p>Learn the four layers and the protocols that power the modern internet.</p></a>
+                        <a class="module-card" id="simulator" href="/simulator"><div class="card-top"><span class="module-icon tone-green">⌁</span><span class="arrow">↗</span></div><h3>Network Simulator</h3><p>Follow a packet’s journey and see how data travels from sender to receiver.</p></a>
+                        <a class="module-card" id="assistant" href="/assistant"><div class="card-top"><span class="module-icon tone-purple">✧</span><span class="arrow">↗</span></div><h3>AI Learning Assistant</h3><p>Get friendly explanations for networking terms, concepts, and questions.</p></a>
+                        <a class="module-card" id="quiz" href="/quiz"><div class="card-top"><span class="module-icon tone-orange">▤</span><span class="arrow">↗</span></div><h3>AI Quiz</h3><p>Check your understanding with quick questions about networking concepts.</p></a>
+                        <a class="module-card" id="progress" href="/progress"><div class="card-top"><span class="module-icon tone-cyan">↗</span><span class="arrow">↗</span></div><h3>Learning Progress</h3><p>Keep track of completed topics, quiz scores, and recent learning activity.</p></a>
+                    </div>
+                </section>
+
+                <section class="lower-grid" aria-label="Learning overview">
+                    <div class="progress-panel"><div class="panel-title"><h3>Your learning progress</h3><span>{{ progress.completed_count }} / {{ progress.total_modules }} modules</span></div><div class="progress-content"><div class="progress-ring" style="--progress: {{ progress.module_percentage }}%;" aria-label="{{ progress.module_percentage }} percent complete"><strong>{{ progress.module_percentage }}%</strong></div><div class="progress-meta"><strong>{{ progress.completed_count }} module{% if progress.completed_count != 1 %}s{% endif %} completed</strong><p>{% if progress.completed_count == 0 %}Your progress will appear here when you mark a lesson complete, finish the simulator, or submit a quiz.{% elif progress.pending_count == 0 %}You have completed all tracked learning modules. Great work!{% else %}{{ progress.pending_count }} module{% if progress.pending_count != 1 %}s{% endif %} still pending. Continue exploring to build your progress.{% endif %}</p></div></div></div>
+                    <div class="path-panel"><div class="panel-title"><h3>Suggested learning path</h3><span>3 steps</span></div><div class="path-list"><div class="path-row"><span class="path-number">01</span>Understand the OSI layers</div><a class="path-row" href="/compare"><span class="path-number">02</span>Compare with TCP/IP &nbsp;→</a><a class="path-row" href="/simulator"><span class="path-number">03</span>Explore packet flow &nbsp;→</a></div></div>
+                </section>
+                <footer>NetVision AI <span aria-hidden="true">·</span> Learn the layers. Understand the connection.</footer>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

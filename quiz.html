@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Networking Quiz | NetVision AI</title>
+    <style>
+        :root { color-scheme:dark; --bg:#0b1220; --panel:#111b2c; --line:rgba(148,170,205,.16); --text:#edf4ff; --muted:#91a2bd; --cyan:#5ce1e6; --blue:#719bff; --violet:#bd91ff; --green:#63ddb0; --orange:#ffbe72; --red:#ff7e91; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0%,rgba(48,91,151,.18),transparent 34rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .shell { max-width:1000px; margin:auto; padding:0 27px 38px; }
+        header { height:68px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:750; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#07131d; background:linear-gradient(140deg,var(--cyan),#76a6ff); font-weight:900; }
+        .brand em { color:var(--cyan); font-style:normal; }
+        .back { color:#a9bad1; font-size:12px; }
+        .back:hover { color:var(--cyan); }
+        .intro { padding:32px 0 20px; }
+        .eyebrow { margin:0 0 8px; color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(26px,4vw,36px); letter-spacing:-.9px; }
+        .intro p { max-width:700px; margin:9px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+        .notice { display:flex; align-items:flex-start; gap:9px; margin:0 0 15px; padding:10px 12px; border:1px solid rgba(113,155,255,.18); border-radius:9px; color:#a9bad1; background:rgba(113,155,255,.055); font-size:10px; line-height:1.55; }
+        .notice strong { color:#d3dfff; }
+        .panel { border:1px solid var(--line); border-radius:15px; background:rgba(17,27,44,.84); }
+        .setup { padding:22px; }
+        .setup h2 { margin:0; font-size:16px; }
+        .setup-copy { margin:6px 0 18px; color:var(--muted); font-size:11px; }
+        .field-label { display:block; margin:16px 0 9px; color:#c4d1e2; font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; }
+        .categories { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+        .category-option { position:relative; }
+        .category-option input { position:absolute; opacity:0; pointer-events:none; }
+        .category-option label { height:100%; min-height:75px; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:12px; border:1px solid var(--line); border-radius:10px; color:#c7d5e8; background:#142136; cursor:pointer; transition:.15s ease; }
+        .category-option label strong { font-size:11px; }
+        .category-option label span { color:#8599b4; font-size:9px; line-height:1.4; }
+        .category-option input:checked + label { border-color:rgba(92,225,230,.56); background:linear-gradient(145deg,rgba(92,225,230,.11),#142136); box-shadow:inset 0 0 0 1px rgba(92,225,230,.08); }
+        .category-option input:focus-visible + label { outline:2px solid var(--cyan); outline-offset:3px; }
+        .difficulty-list { display:flex; gap:8px; }
+        .difficulty-option input { position:absolute; opacity:0; pointer-events:none; }
+        .difficulty-option label { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--line); border-radius:20px; color:#a8b8cd; background:#142136; font-size:10px; cursor:pointer; }
+        .difficulty-option label::before { width:7px; height:7px; border-radius:50%; background:#61728c; content:""; }
+        .difficulty-option input:checked + label { border-color:rgba(92,225,230,.42); color:#ddf6f5; background:rgba(92,225,230,.07); }
+        .difficulty-option input:checked + label::before { background:var(--cyan); box-shadow:0 0 8px rgba(92,225,230,.65); }
+        .difficulty-option input:focus-visible + label { outline:2px solid var(--cyan); outline-offset:3px; }
+        .action-row { display:flex; align-items:center; gap:12px; margin-top:21px; }
+        .button { min-height:38px; padding:9px 14px; border:1px solid var(--line); border-radius:8px; color:#c3d2e5; background:#142136; font:inherit; font-size:10px; font-weight:750; cursor:pointer; transition:transform .15s,border-color .15s,color .15s; }
+        .button:hover:not(:disabled) { transform:translateY(-1px); border-color:rgba(92,225,230,.45); color:var(--cyan); }
+        .button.primary { border-color:transparent; color:#071923; background:var(--cyan); }
+        .button.primary:hover:not(:disabled) { color:#071923; background:#8bf0ef; }
+        .action-hint { color:#7387a3; font-size:9px; }
+        .quiz-panel { overflow:hidden; }
+        .quiz-top { padding:18px 21px 14px; border-bottom:1px solid var(--line); }
+        .quiz-top-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:11px; }
+        .quiz-topic { color:#b8c9df; font-size:10px; font-weight:750; }
+        .quiz-count { color:#879bb5; font-size:10px; }
+        .progress-track { height:5px; overflow:hidden; border-radius:10px; background:#24334b; }
+        .progress-bar { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--cyan),var(--blue)); transition:width .3s ease; }
+        .question-content { padding:21px; }
+        .question-kicker { margin:0 0 9px; color:#7f94b2; font-size:9px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+        .question-title { margin:0 0 17px; font-size:clamp(16px,2.5vw,20px); line-height:1.45; }
+        .options { display:grid; gap:8px; }
+        .answer-option { position:relative; }
+        .answer-option input { position:absolute; opacity:0; pointer-events:none; }
+        .answer-option label { display:flex; align-items:flex-start; gap:11px; padding:11px 12px; border:1px solid rgba(148,170,205,.14); border-radius:9px; color:#c7d4e5; background:rgba(20,32,51,.75); font-size:11px; line-height:1.45; cursor:pointer; transition:.15s ease; }
+        .choice-letter { width:22px; height:22px; flex:0 0 auto; display:grid; place-items:center; margin-top:-2px; border:1px solid rgba(148,170,205,.2); border-radius:6px; color:#91a5c0; font-size:9px; font-weight:800; }
+        .answer-option label:hover { border-color:rgba(92,225,230,.32); }
+        .answer-option input:checked + label { border-color:rgba(92,225,230,.58); color:#e6f3fa; background:rgba(92,225,230,.07); }
+        .answer-option input:checked + label .choice-letter { border-color:rgba(92,225,230,.55); color:var(--cyan); background:rgba(92,225,230,.09); }
+        .answer-option input:focus-visible + label { outline:2px solid var(--cyan); outline-offset:2px; }
+        .answer-option input:disabled + label { cursor:default; }
+        .answer-option.correct label { border-color:rgba(99,221,176,.48); background:rgba(99,221,176,.07); }
+        .answer-option.correct .choice-letter { color:var(--green); border-color:rgba(99,221,176,.5); }
+        .answer-option.incorrect label { border-color:rgba(255,126,145,.48); background:rgba(255,126,145,.06); }
+        .answer-option.incorrect .choice-letter { color:var(--red); border-color:rgba(255,126,145,.5); }
+        .feedback { display:none; margin-top:14px; padding:12px; border:1px solid var(--line); border-radius:9px; background:rgba(12,20,33,.65); }
+        .feedback.show { display:block; }
+        .feedback strong { display:block; margin-bottom:5px; font-size:11px; }
+        .feedback.correct strong { color:var(--green); }.feedback.incorrect strong { color:#ff9baa; }
+        .feedback p { margin:0; color:#aabbd0; font-size:10px; line-height:1.6; }
+        .quiz-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:17px; }
+        .quiz-actions .quiet { color:#8397b2; font-size:9px; }
+        .results { padding:25px; text-align:center; }
+        .result-icon { width:52px; height:52px; display:grid; place-items:center; margin:0 auto 11px; border:1px solid rgba(92,225,230,.26); border-radius:16px; color:var(--cyan); background:rgba(92,225,230,.08); font-size:23px; }
+        .results h2 { margin:0; font-size:22px; }
+        .results > p { margin:7px 0 19px; color:var(--muted); font-size:11px; }
+        .score-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; max-width:580px; margin:0 auto 20px; }
+        .score-card { padding:13px 9px; border:1px solid var(--line); border-radius:10px; background:rgba(20,32,51,.75); }
+        .score-card strong { display:block; color:#e7f5ff; font-size:22px; }
+        .score-card span { display:block; margin-top:4px; color:#879bb5; font-size:9px; }
+        .results .action-row { justify-content:center; }
+        [hidden] { display:none!important; }
+        footer { padding-top:24px; color:#687d99; text-align:center; font-size:9px; }
+        button:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+        @media(max-width:680px) { .shell { padding:0 15px 28px; } header { height:59px; } .categories { grid-template-columns:repeat(2,minmax(0,1fr)); } .setup { padding:17px; } .question-content { padding:17px; } .quiz-top { padding:15px 17px 12px; } }
+        @media(max-width:390px) { .difficulty-list { gap:5px; } .difficulty-option label { padding:8px 9px; } .score-grid { gap:6px; } .score-card strong { font-size:19px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header><a class="brand" href="/"><span class="brand-mark">N</span><span>NetVision <em>AI</em></span></a><a class="back" href="/">← &nbsp;Back to dashboard</a></header>
+        <main>
+            <section class="intro"><p class="eyebrow">Knowledge check</p><h1>Networking Quiz</h1><p>Practice key networking concepts with short multiple-choice quizzes. Pick a topic and difficulty, answer each question, and review explanations as you go.</p></section>
+            <div class="notice"><span aria-hidden="true">✦</span><span><strong>Predefined practice questions.</strong> This quiz uses a built-in question bank; no AI service or external API is connected.</span></div>
+
+            <section class="panel setup" id="setup-panel" aria-labelledby="setup-heading">
+                <h2 id="setup-heading">Set up your quiz</h2><p class="setup-copy">Choose one topic and a difficulty level to begin.</p>
+                <fieldset style="border:0;padding:0;margin:0"><legend class="field-label">Choose a topic</legend><div class="categories">
+                    <div class="category-option"><input type="radio" id="cat-osi" name="category" value="osi" checked><label for="cat-osi"><strong>OSI Architecture</strong><span>Layers and their roles</span></label></div>
+                    <div class="category-option"><input type="radio" id="cat-tcpip" name="category" value="tcpip"><label for="cat-tcpip"><strong>TCP/IP Architecture</strong><span>Internet protocol suite</span></label></div>
+                    <div class="category-option"><input type="radio" id="cat-fundamentals" name="category" value="fundamentals"><label for="cat-fundamentals"><strong>Networking Fundamentals</strong><span>Addresses and devices</span></label></div>
+                    <div class="category-option"><input type="radio" id="cat-protocols" name="category" value="protocols"><label for="cat-protocols"><strong>Network Protocols</strong><span>Common protocol behavior</span></label></div>
+                </div></fieldset>
+                <fieldset style="border:0;padding:0;margin:0"><legend class="field-label">Choose difficulty</legend><div class="difficulty-list">
+                    <div class="difficulty-option"><input type="radio" id="level-easy" name="difficulty" value="easy" checked><label for="level-easy">Easy</label></div>
+                    <div class="difficulty-option"><input type="radio" id="level-medium" name="difficulty" value="medium"><label for="level-medium">Medium</label></div>
+                    <div class="difficulty-option"><input type="radio" id="level-hard" name="difficulty" value="hard"><label for="level-hard">Hard</label></div>
+                </div></fieldset>
+                <div class="action-row"><button class="button primary" id="begin-quiz" type="button">Start Quiz &nbsp;→</button><span class="action-hint">2 questions · Instant answer explanations</span></div>
+            </section>
+
+            <section class="panel quiz-panel" id="question-panel" hidden aria-labelledby="question-title">
+                <div class="quiz-top"><div class="quiz-top-row"><span class="quiz-topic" id="quiz-topic"></span><span class="quiz-count" id="quiz-count"></span></div><div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progress-bar"></div></div></div>
+                <div class="question-content"><p class="question-kicker" id="question-kicker"></p><h2 class="question-title" id="question-title"></h2><form id="answer-form"><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"><strong id="feedback-title"></strong><p id="feedback-explanation"></p></div><div class="quiz-actions"><span class="quiet" id="question-hint">Select one answer to continue.</span><button class="button primary" id="submit-answer" type="submit" disabled>Submit Answer</button><button class="button primary" id="next-question" type="button" hidden>Next Question →</button></div></form></div>
+            </section>
+
+            <section class="panel results" id="results-panel" hidden aria-labelledby="results-heading">
+                <div class="result-icon" aria-hidden="true">✓</div><h2 id="results-heading">Quiz complete</h2><p id="result-message"></p>
+                <div class="score-grid"><div class="score-card"><strong id="score-total">0</strong><span>Total questions</span></div><div class="score-card"><strong id="score-correct">0</strong><span>Correct answers</span></div><div class="score-card"><strong id="score-percent">0%</strong><span>Score</span></div></div>
+                <p id="save-status" role="status" style="color:#8296b1;font-size:9px"></p>
+                <div class="action-row"><button class="button primary" id="restart-quiz" type="button">↺ &nbsp;Restart Quiz</button><button class="button" id="change-quiz" type="button">Choose another quiz</button></div>
+            </section>
+            <footer>NetVision AI · Build understanding, one question at a time.</footer>
+        </main>
+    </div>
+    <script>
+        // Built-in question bank: 2 questions for each topic and difficulty.
+        const questionBank = {
+            osi: {
+                easy: [
+                    {q:"Which OSI layer is responsible for logical addressing and routing packets between networks?", options:["Transport","Network","Data Link","Presentation"], answer:1, explanation:"Layer 3, the Network layer, uses logical addresses such as IP addresses and supports routing between networks."},
+                    {q:"Which OSI layer is closest to the end-user applications that request network services?", options:["Application","Session","Physical","Data Link"], answer:0, explanation:"Layer 7, Application, provides network-facing services and protocols used by applications, such as HTTP and DNS."}
+                ],
+                medium: [
+                    {q:"At which OSI layer are TCP and UDP commonly placed?", options:["Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport","Layer 5 — Session"], answer:2, explanation:"TCP and UDP provide transport between application processes, so they are associated with Layer 4."},
+                    {q:"A switch forwards an Ethernet frame within a LAN using MAC addresses. Which OSI layer is most directly involved?", options:["Physical","Data Link","Network","Transport"], answer:1, explanation:"Ethernet framing and MAC addressing are Data Link (Layer 2) functions. The switch still depends on the Physical layer to transmit signals."}
+                ],
+                hard: [
+                    {q:"Which statement best describes the OSI Presentation layer in the reference model?", options:["It selects IP next hops between networks","It represents or transforms data, such as encoding, compression, or encryption functions","It retransmits lost TCP segments","It creates Ethernet frames using MAC addresses"], answer:1, explanation:"Layer 6 describes data representation and transformation. Real stacks do not always implement it as a separate protocol layer; TLS is often mapped here for teaching, although its placement in Internet stacks crosses the OSI boundary."},
+                    {q:"A router receives a frame, examines the destination IP, and forwards the packet through another interface. Which layers are involved in this forwarding action?", options:["Only the Application layer","Transport and Session only","Network for IP forwarding, with Data Link and Physical functions on each link","Only the Physical layer"], answer:2, explanation:"The router makes the forwarding decision at the Network layer, then uses link and physical functions to receive and send over each interface. The incoming link frame is replaced for the outgoing link."}
+                ]
+            },
+            tcpip: {
+                easy: [
+                    {q:"In the common four-layer TCP/IP model, which layer includes IP addressing and routing?", options:["Application","Transport","Internet","Network Access"], answer:2, explanation:"The Internet layer includes IP and provides addressing and packet forwarding across interconnected networks."},
+                    {q:"Which TCP/IP layer includes protocols such as HTTP and DNS?", options:["Application","Transport","Internet","Network Access"], answer:0, explanation:"HTTP and DNS are application-layer protocols in the TCP/IP model."}
+                ],
+                medium: [
+                    {q:"Which is the best description of the TCP/IP Transport layer?", options:["It defines electrical voltage on a cable","It carries data between application processes, often using port numbers","It translates domain names into IP addresses","It forwards Ethernet frames using MAC addresses"], answer:1, explanation:"The Transport layer provides process-to-process communication. TCP and UDP use port numbers to identify application endpoints."},
+                    {q:"Which TCP/IP layer corresponds most closely to the OSI Data Link and Physical layers together in the common four-layer model?", options:["Application","Transport","Internet","Network Access"], answer:3, explanation:"The four-layer TCP/IP model groups local-link framing and physical transmission functions into Network Access. Some courses split this into two layers in a five-layer model."}
+                ],
+                hard: [
+                    {q:"Which statement about IP in the TCP/IP Internet layer is accurate?", options:["IP guarantees packets arrive in order","IP provides best-effort delivery; reliability and ordering are not guaranteed by IP itself","IP uses TCP port numbers to route packets","IP retransmits every lost packet"], answer:1, explanation:"IP forwards datagrams on a best-effort basis. Reliability, if needed, is handled by a higher-level protocol such as TCP or by the application."},
+                    {q:"A host sends an IP packet to a remote network through its default gateway. What normally happens to the link-layer frame at a router?", options:["The original frame is forwarded unchanged end-to-end","The router removes the incoming link frame and creates a new one for the next link","The router converts the IP packet into an HTTP request","The router replaces TCP with UDP"], answer:1, explanation:"Link-layer frames are for a local link. A router processes the incoming frame and encapsulates the forwarded IP packet in a new frame for its outgoing link."}
+                ]
+            },
+            fundamentals: {
+                easy: [
+                    {q:"What does an IP address primarily identify in network communication?", options:["A network interface's logical location for IP delivery","A website's page title","The cable type","A user's password"], answer:0, explanation:"An IP address is a logical address used to deliver packets across networks. It is assigned to an interface or endpoint context, not a web page title."},
+                    {q:"Which device commonly forwards IP packets between different networks?", options:["Ethernet hub","Router","Keyboard","Repeater only"], answer:1, explanation:"Routers connect networks and forward packets using network-layer addressing and routing information."}
+                ],
+                medium: [
+                    {q:"What is the main job of a Layer 2 Ethernet switch in a LAN?", options:["Resolve every domain name","Forward frames based on MAC address information","Assign public IP addresses to the internet","Encrypt all application data"], answer:1, explanation:"A learning Ethernet switch builds a MAC address table and uses it to forward frames within a LAN. It does not perform DNS or generally assign public IP addresses."},
+                    {q:"What does a subnet mask or prefix length such as /24 indicate?", options:["Which bits identify the IP network prefix","The TCP source port","The Wi-Fi channel width","The number of routers on the path"], answer:0, explanation:"A prefix length specifies how many leading IP address bits belong to the network portion, helping determine whether a destination is on-link or routed."}
+                ],
+                hard: [
+                    {q:"How many usable host addresses are available in a typical IPv4 /27 subnet?", options:["14","30","32","62"], answer:1, explanation:"A /27 leaves 5 host bits, giving 2^5 = 32 total addresses. In a typical subnet, network and broadcast addresses are reserved, leaving 30 usable host addresses."},
+                    {q:"A host determines that a destination IPv4 address is outside its local subnet. Where does it normally send the Ethernet frame first?", options:["Directly to the remote host's MAC address","To its configured default gateway's MAC address","To the DNS server's MAC address in all cases","To the broadcast MAC address for every routed packet"], answer:1, explanation:"The host sends the frame to its next hop, usually the default gateway, using the gateway's local MAC address. The IP packet still carries the remote destination IP."}
+                ]
+            },
+            protocols: {
+                easy: [
+                    {q:"Which protocol is primarily used to translate a domain name such as example.com into address records?", options:["DNS","DHCP","ICMP","Ethernet"], answer:0, explanation:"DNS resolves domain names by querying records such as A and AAAA records that contain IP addresses."},
+                    {q:"Which protocol commonly provides reliable, ordered byte-stream transport?", options:["UDP","TCP","IP","ARP"], answer:1, explanation:"TCP provides a reliable, ordered byte stream using acknowledgments and retransmissions. UDP does not provide those guarantees by itself."}
+                ],
+                medium: [
+                    {q:"Which transport protocol is commonly used for DNS queries, while DNS can also use TCP in other cases?", options:["UDP","ICMP","ARP","Ethernet"], answer:0, explanation:"DNS commonly uses UDP port 53 for ordinary queries, and also uses TCP for cases such as zone transfers or responses that require it. DNS is not limited to UDP."},
+                    {q:"What is DHCP commonly used for on an IP network?", options:["Dynamically providing host configuration such as an IP address and default gateway","Encrypting web traffic","Routing packets between autonomous systems","Converting MAC addresses into web URLs"], answer:0, explanation:"DHCP can lease IP configuration to a host, including an address, subnet information, and often a default gateway and DNS servers."}
+                ],
+                hard: [
+                    {q:"What is ARP commonly used for on an IPv4 Ethernet LAN?", options:["Mapping a local IPv4 next-hop address to a link-layer MAC address","Encrypting IP packets end-to-end","Choosing an inter-domain route","Reliably retransmitting TCP data"], answer:0, explanation:"ARP resolves an IPv4 address on the local link to a MAC address so a frame can be delivered to that neighbor. IPv6 uses Neighbor Discovery instead of ARP."},
+                    {q:"Which statement about ICMP is accurate?", options:["It is a transport protocol that guarantees delivery","It carries network-layer control and diagnostic messages, such as echo request/reply","It assigns MAC addresses to switches","It encrypts HTTPS sessions"], answer:1, explanation:"ICMP supports IP control and diagnostic messaging. Tools such as ping use ICMP echo messages; ICMP itself does not guarantee application data delivery."}
+                ]
+            }
+        };
+        const categoryNames = {osi:"OSI Architecture",tcpip:"TCP/IP Architecture",fundamentals:"Networking Fundamentals",protocols:"Network Protocols"};
+        const difficultyNames = {easy:"Easy",medium:"Medium",hard:"Hard"};
+        let selectedQuestions = [];
+        let questionIndex = 0;
+        let correctCount = 0;
+        let submitted = false;
+        let currentCategory = "osi";
+        let currentDifficulty = "easy";
+        let scoreSaveStarted = false;
+        const setupPanel = document.getElementById("setup-panel");
+        const questionPanel = document.getElementById("question-panel");
+        const resultsPanel = document.getElementById("results-panel");
+        const answerForm = document.getElementById("answer-form");
+        function getChoice() { return document.querySelector('input[name="answer-choice"]:checked'); }
+        function renderQuestion() {
+            const item = selectedQuestions[questionIndex];
+            submitted = false;
+            document.getElementById("quiz-topic").textContent = `${categoryNames[currentCategory]} · ${difficultyNames[currentDifficulty]}`;
+            document.getElementById("quiz-count").textContent = `Question ${questionIndex + 1} of ${selectedQuestions.length}`;
+            const progress = Math.round((questionIndex / selectedQuestions.length) * 100);
+            document.getElementById("progress-bar").style.width = `${progress}%`;
+            document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(progress));
+            document.getElementById("question-kicker").textContent = `Question ${questionIndex + 1}`;
+            document.getElementById("question-title").textContent = item.q;
+            const options = document.getElementById("options");
+            options.replaceChildren(...item.options.map((text, index) => {
+                const wrapper = document.createElement("div"); wrapper.className = "answer-option";
+                const input = document.createElement("input"); input.type = "radio"; input.name = "answer-choice"; input.id = `answer-${index}`; input.value = String(index);
+                const label = document.createElement("label"); label.htmlFor = input.id;
+                const letter = document.createElement("span"); letter.className = "choice-letter"; letter.textContent = String.fromCharCode(65 + index);
+                const answerText = document.createElement("span"); answerText.textContent = text;
+                label.append(letter, answerText); wrapper.append(input, label); return wrapper;
+            }));
+            document.getElementById("feedback").className = "feedback";
+            document.getElementById("submit-answer").hidden = false;
+            document.getElementById("submit-answer").disabled = true;
+            document.getElementById("next-question").hidden = true;
+            document.getElementById("question-hint").textContent = "Select one answer to continue.";
+        }
+        function startQuiz() {
+            currentCategory = document.querySelector('input[name="category"]:checked').value;
+            currentDifficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            selectedQuestions = questionBank[currentCategory][currentDifficulty];
+            questionIndex = 0; correctCount = 0;
+            scoreSaveStarted = false;
+            setupPanel.hidden = true; resultsPanel.hidden = true; questionPanel.hidden = false;
+            renderQuestion();
+            document.getElementById("question-title").focus?.();
+        }
+        document.getElementById("begin-quiz").addEventListener("click", startQuiz);
+        document.getElementById("options").addEventListener("change", () => { if (!submitted) document.getElementById("submit-answer").disabled = !getChoice(); });
+        answerForm.addEventListener("submit", event => {
+            event.preventDefault();
+            if (submitted) return;
+            const choice = getChoice(); if (!choice) return;
+            const item = selectedQuestions[questionIndex];
+            const chosen = Number(choice.value); const isCorrect = chosen === item.answer;
+            submitted = true; if (isCorrect) correctCount += 1;
+            document.querySelectorAll('input[name="answer-choice"]').forEach(input => { input.disabled = true; if (Number(input.value) === item.answer) input.closest(".answer-option").classList.add("correct"); });
+            if (!isCorrect) choice.closest(".answer-option").classList.add("incorrect");
+            const feedback = document.getElementById("feedback");
+            feedback.className = `feedback show ${isCorrect ? "correct" : "incorrect"}`;
+            document.getElementById("feedback-title").textContent = isCorrect ? "Correct answer" : "Not quite — review the correct answer";
+            document.getElementById("feedback-explanation").textContent = item.explanation;
+            document.getElementById("submit-answer").hidden = true;
+            const next = document.getElementById("next-question"); next.hidden = false;
+            next.textContent = questionIndex === selectedQuestions.length - 1 ? "See Final Score →" : "Next Question →";
+            document.getElementById("question-hint").textContent = `${correctCount} correct so far`;
+            const progress = Math.round(((questionIndex + 1) / selectedQuestions.length) * 100);
+            document.getElementById("progress-bar").style.width = `${progress}%`;
+            document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(progress));
+        });
+        async function showResults() {
+            if (scoreSaveStarted) return;
+            scoreSaveStarted = true;
+            const total = selectedQuestions.length;
+            const percent = Math.round((correctCount / total) * 100);
+            questionPanel.hidden = true; resultsPanel.hidden = false;
+            document.getElementById("score-total").textContent = String(total);
+            document.getElementById("score-correct").textContent = String(correctCount);
+            document.getElementById("score-percent").textContent = `${percent}%`;
+            document.getElementById("result-message").textContent = `${categoryNames[currentCategory]} · ${difficultyNames[currentDifficulty]} difficulty`;
+            document.getElementById("results-heading").textContent = percent === 100 ? "Perfect score!" : percent >= 50 ? "Quiz complete" : "Keep practicing";
+            const saveStatus = document.getElementById("save-status");
+            saveStatus.textContent = "Saving your result to local learning progress…";
+            try {
+                const response = await fetch("/api/quizzes", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({category:currentCategory,difficulty:currentDifficulty,total_questions:total,correct_answers:correctCount}) });
+                const saved = await response.json();
+                if (!response.ok || !saved.ok) throw new Error(saved.error || "Save failed");
+                saveStatus.textContent = "Quiz result saved to your local learning progress.";
+            } catch (error) {
+                saveStatus.textContent = "The score is shown, but could not be saved. Check that the app is still running and try again.";
+            }
+        }
+        document.getElementById("next-question").addEventListener("click", () => { if (questionIndex < selectedQuestions.length - 1) { questionIndex += 1; renderQuestion(); } else { showResults(); } });
+        document.getElementById("restart-quiz").addEventListener("click", startQuiz);
+        document.getElementById("change-quiz").addEventListener("click", () => { resultsPanel.hidden = true; questionPanel.hidden = true; setupPanel.hidden = false; });
+    </script>
+</body>
+</html>

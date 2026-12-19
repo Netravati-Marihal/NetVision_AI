@@ -1,0 +1,41 @@
+<style>
+    .completion-control { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:0 0 16px; padding:10px 12px; border:1px solid rgba(99,221,176,.16); border-radius:10px; background:rgba(17,27,44,.58); }
+    .completion-button { padding:8px 11px; border:1px solid rgba(92,225,230,.35); border-radius:8px; color:#aaf1ed; background:rgba(92,225,230,.07); font:inherit; font-size:10px; font-weight:750; cursor:pointer; }
+    .completion-button:hover:not(:disabled) { border-color:rgba(99,221,176,.55); color:#c2f5dc; }
+    .completion-button:disabled { border-color:rgba(99,221,176,.27); color:#83d9b3; background:rgba(99,221,176,.07); cursor:default; }
+    .completion-status { margin:0; color:#7f94ad; font-size:9px; }
+    .completion-status.error { color:#ff9baa; }
+    .completion-button:focus-visible { outline:2px solid #5ce1e6; outline-offset:3px; }
+</style>
+<div class="completion-control">
+    <button class="completion-button" id="complete-module-{{ module_id }}" type="button" data-module-id="{{ module_id }}" {% if module_completed %}disabled aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
+        {% if module_completed %}✓ Module completed{% else %}Mark module as complete{% endif %}
+    </button>
+    <p class="completion-status" id="completion-status-{{ module_id }}" role="status">
+        {% if module_completed %}Saved to your local learning progress.{% else %}Mark it complete when you finish this lesson.{% endif %}
+    </p>
+</div>
+<script>
+    (() => {
+        const button = document.getElementById("complete-module-{{ module_id }}");
+        const status = document.getElementById("completion-status-{{ module_id }}");
+        if (!button || button.disabled) return;
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            status.classList.remove("error");
+            status.textContent = "Saving your progress…";
+            try {
+                const response = await fetch(`/api/modules/${encodeURIComponent(button.dataset.moduleId)}/complete`, { method: "POST" });
+                const result = await response.json();
+                if (!response.ok || !result.ok) throw new Error(result.error || "Could not save progress.");
+                button.textContent = "✓ Module completed";
+                button.setAttribute("aria-pressed", "true");
+                status.textContent = "Saved to your local learning progress.";
+            } catch (error) {
+                button.disabled = false;
+                status.classList.add("error");
+                status.textContent = "Progress could not be saved. Please try again.";
+            }
+        });
+    })();
+</script>
